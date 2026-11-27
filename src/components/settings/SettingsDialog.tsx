@@ -194,7 +194,7 @@ function Row({ label, fact, onReset, children }: { label: string; fact?: ReactNo
     >
       <span className="flex max-w-full shrink-0 grow basis-auto flex-col gap-px">
         <span className="truncate text-title text-neutral-950">{label}</span>
-        {fact && <span className="truncate text-meta text-neutral-500">{fact}</span>}
+        {fact && <span className="truncate text-meta text-neutral-500 tabular-nums">{fact}</span>}
       </span>
       {onReset ? <ResetButton label={label} onReset={onReset} /> : onReset === null && <span aria-hidden="true" className="size-7 shrink-0" />}
       {children}
@@ -585,13 +585,13 @@ function ReadingSection() {
         <Row
           label="Page width"
           // The width holds; the text size sets how many characters fit in it.
-          fact={`About ${charactersAt(measure, size)} characters a line${measure === MEASURE_DEFAULT ? ", the default width" : ""}`}
+          fact={`About ${charactersAt(measure, size)} characters a line`}
           onReset={measure !== MEASURE_DEFAULT ? () => setMeasure(MEASURE_DEFAULT) : null}
         >
           <input
             type="range"
             aria-label="Page width"
-            className="slider w-[200px]"
+            className="slider min-w-24 max-w-[200px] grow basis-24"
             min={MEASURE_MIN}
             max={MEASURE_MAX}
             value={measure}
