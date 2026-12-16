@@ -18,6 +18,7 @@ import { SearchHints } from "@/components/search/SearchHints";
 import { FADE_OUT, useOverflow } from "@/lib/ui/overflow";
 import { useSearchReport } from "@/lib/telemetry";
 import { openTab, tabFor } from "@/lib/tabs";
+import { UnfoldingSurface } from "@/components/ui/UnfoldingSurface";
 
 /**
  * The search field: one input, one key, and the list it opens.
@@ -205,15 +206,13 @@ export function SearchField({ className, autoFocus = true }: { className?: strin
     <div ref={containerRef} className={cn("relative z-10 -mr-xs -ml-ms h-12 lg:-ml-md", className)}>
      {/* One surface: the field, and under it the answer. Closed, it is a well
          in the page. Open, it lifts to a panel and the well's shading goes. */}
-     <div
-        data-open={open}
+     <UnfoldingSurface
+        open={open}
         className={cn(
-          "group/search absolute inset-x-0 top-0 isolate overflow-hidden rounded-xl",
+          "group/search rounded-xl",
           "bg-neutral-100 shadow-field dark:bg-neutral-0",
           // Dark has no darker fill to sink to, so the top wall casts its shade on the floor.
           "dark:inset-shadow-[0_2px_5px_0_oklch(0_0_0/55%)]",
-          "data-[open=true]:bg-popover data-[open=true]:shadow-pane dark:data-[open=true]:bg-popover dark:data-[open=true]:inset-shadow-none",
-          "transition-[background-color,box-shadow] duration-(--duration-base) ease-out-quint motion-reduce:transition-none",
           // Two edge lines, one bevel. Call `d` the step the fill sits below
           // the page. The OUTER line is a further `d` down — the page falling
           // away — and the INNER line is the page value itself, the lit lip of
@@ -221,12 +220,12 @@ export function SearchField({ className, autoFocus = true }: { className?: strin
           // cannot: below its page there is only black, and a 1px line the
           // strict rule's width disappears on an emissive screen, so the lip
           // takes the next step up the ramp instead of the page step.
-          "border border-hairline dark:border-black dark:data-[open=true]:border-hairline",
+          "border border-hairline dark:border-black",
           "ring-1 ring-inset ring-neutral-0 dark:ring-neutral-100",
           // The focus ring the field takes on behalf of the input it holds.
           "has-[input:focus-visible]:ring-1 has-[input:focus-visible]:ring-neutral-200",
         )}
-      >
+        head={
       <form onSubmit={handleSubmit} role="search" className="relative flex h-[46px] items-center gap-sm py-xs pr-xs pl-md">
         {/* Depth across the fill, straight off the design: the two ends and a
             flat plateau between 38% and 60%. The plateau is what keeps it a
@@ -290,22 +289,10 @@ export function SearchField({ className, autoFocus = true }: { className?: strin
 
         <PasteSearchButton mode={mode} label={buttonLabel} onPaste={() => void pasteAndSearch()} />
       </form>
-
-      {/* The rows fold: a grid row that goes from nothing to its content's
-          height is the one way to animate to a height nobody stated. Fast, and
-          the rows take a press from the first frame. */}
-      <div
-        inert={!open}
-        className={cn(
-          "grid grid-cols-[minmax(0,1fr)] transition-[grid-template-rows] duration-(--duration-base) ease-out-quint motion-reduce:transition-none",
-          open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
-        )}
+        }
       >
-        {/* While it folds, the rows fade out at the moving edge; a hard cut
-            there would slice a row in two. See `fold-fade` in globals.css. */}
-        <div className="fold-fade min-h-0 overflow-clip">
           {panel.hits.length > 0 ? (
-            <div className="border-t border-hairline">
+            <>
               <div ref={panelRef} className={cn("scroll-pt-5 scroll-pb-10 [scrollbar-width:none]!", SEARCH_LIST_CLASS, FADE_OUT, "[--fade-size:40px] [--fade-head-size:20px]")}>
                 <SearchResultList
                   hits={panel.hits}
@@ -324,18 +311,16 @@ export function SearchField({ className, autoFocus = true }: { className?: strin
               <SearchHints className="px-md py-sm">
                 <span>{panel.hits.length === 1 ? "1 page" : `${panel.hits.length} pages`}</span>
               </SearchHints>
-            </div>
+            </>
           ) : (
             panel.nothing && (
               // On the field's text axis, at a row's height: the list with nothing in it.
-              <p id={errorId} role="status" className="truncate border-t border-hairline px-md py-ms text-sm text-muted-foreground">
+              <p id={errorId} role="status" className="truncate px-md py-ms text-sm text-muted-foreground">
                 {panel.nothing}
               </p>
             )
           )}
-        </div>
-      </div>
-     </div>
+     </UnfoldingSurface>
     </div>
   );
 }

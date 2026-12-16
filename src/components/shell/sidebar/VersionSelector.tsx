@@ -21,6 +21,7 @@ import { announceBuildChanged, indexedShare, pagesLabel, pickInstall, useIndex, 
 import { showToast } from "@/components/ui/toast-notification";
 import { TooltipBox } from "@/components/docs/Tooltip";
 import { APP_NAME } from "@/lib/brand";
+import { UnfoldingSurface } from "@/components/ui/UnfoldingSurface";
 
 interface VersionSelectorProps {
   /** `null` while the install is still being read. */
@@ -38,10 +39,18 @@ interface BuildRow {
 }
 
 /** Every row of the popover, so the folder row cannot drift from the builds. */
+/** Concentric with the surface: its radius, less its 1px border and the
+    list's 2xs padding. */
+const ROW_RADIUS = "rounded-[calc(var(--radius-lg)-1px-var(--spacing-2xs))]";
+
 const ROW =
-  "flex w-full cursor-interactive items-center justify-between gap-sm rounded-md px-[6px] py-[7px] text-left text-row " +
+  `flex w-full cursor-interactive items-center justify-between gap-sm ${ROW_RADIUS} px-[6px] py-[7px] text-left text-row ` +
   "transition-colors duration-(--duration-fast) motion-reduce:transition-none disabled:cursor-default " +
   "focus-ring";
+
+/** The card's height. The picker's box keeps it while the surface that holds
+    the card grows over the panel below, so nothing under the card moves. */
+const CARD_HEIGHT = "h-[49px]";
 
 /** Stands for the folder row in `switching`, which otherwise holds a build. */
 const PICK = "\0pick";
@@ -106,7 +115,9 @@ function Card({
         // 8px all round, the same 8px every row of the panel pads by, so the
         // build's name stands on the panel's axis.
         "group/card flex w-full items-center justify-between gap-sm rounded-lg p-sm text-left",
-        "pointer-hover:bg-foreground/[0.05] aria-expanded:bg-foreground/[0.05]",
+        CARD_HEIGHT,
+        // Open, the card is the head of the lifted surface, which is its fill.
+        "pointer-hover:not-aria-expanded:bg-foreground/[0.05]",
         "transition-colors duration-(--duration-fast) motion-reduce:transition-none",
         onClick && "cursor-interactive",
         "focus-ring",
@@ -296,98 +307,97 @@ function Picker({ version, pageCount, className }: VersionSelectorProps) {
     }
   }
 
+  // The card is the current build, so the list holds only the others.
+  const others = rows?.filter((row) => !row.current) ?? null;
+
   return (
     <div
       ref={wrapper}
-      className={cn("group/version relative", className)}
+      className={cn("group/version relative", CARD_HEIGHT, className)}
     >
-      <Card
-        version={version}
-        pageCount={pageCount}
-        onClick={() => setOpen((v) => !v)}
-        expanded={open}
-      />
+      {/* One surface: the card, and under it the other installs. Closed, it
+          is the card alone. Open, it lifts to a panel over the tree below.
+          Opaque in both states, the sidebar's own fill when closed, so the
+          tree never shows through rows that are still folding. The border
+          hangs 1px out, so the card's text keeps the panel's axis. */}
+      <UnfoldingSurface
+        open={open}
+        className="-inset-x-px -top-px z-10 rounded-lg border border-transparent bg-chrome"
+        head={
+          <Card
+            version={version}
+            pageCount={pageCount}
+            onClick={() => setOpen((v) => !v)}
+            expanded={open}
+          />
+        }
+      >
+        <div
+          role="listbox"
+          aria-label="Other Houdini installs on this machine"
+          className="p-2xs"
+        >
+          {others === null ? (
+            <p className="px-[6px] py-[7px] text-caption text-neutral-500">Looking for Houdini…</p>
+          ) : (
+            <>
+              {others.map((row) => {
+                const release = seriesOf(row.version);
+                const hooked = hookedIn(releases, release);
+                return (
+                  <div key={row.version} className={cn("flex items-center pointer-hover:bg-neutral-100", ROW_RADIUS)}>
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={false}
+                      disabled={switching !== null}
+                      onClick={() => void pick(row)}
+                      className={cn(ROW, "min-w-0 flex-1 text-neutral-800")}
+                    >
+                      <span className="truncate font-medium tracking-[-0.012em]">Houdini {row.version}</span>
+                      <span className="shrink-0 text-caption text-neutral-500">
+                        {indexState(row, switching === row.version, status)}
+                      </span>
+                    </button>
+                    {releases === null ? (
+                      <span aria-hidden="true" className={cn(CHIP, "invisible")}>
+                        F1
+                      </span>
+                    ) : (
+                      <F1Chip release={release} hooked={hooked} onToggle={() => toggleF1(release, hooked === true)} />
+                    )}
+                  </div>
+                );
+              })}
+              {/* An install outside Program Files is invisible to the scan, and a
+                  studio puts its builds wherever it likes. Onboarding asks with
+                  the same call — see `pickInstall`. */}
+              <button
+                type="button"
+                role="option"
+                aria-selected={false}
+                disabled={switching !== null}
+                onClick={() => void browse()}
+                className={cn(ROW, "text-neutral-800 pointer-hover:bg-neutral-100")}
+              >
+                <span className="truncate font-medium tracking-[-0.012em]">Pick a folder…</span>
+                <span className="shrink-0 text-caption text-neutral-500">
+                  {switching === PICK ? "Reading…" : "Elsewhere on this machine"}
+                </span>
+              </button>
+            </>
+          )}
+        </div>
+      </UnfoldingSurface>
       {currentHooked !== undefined && (
         // Beside the chevron, over the card and not inside it: a button
         // cannot hold a button. It shows under the pointer or the keyboard
         // only: at rest an unlabelled key at the panel's edge reads as debris,
         // and the version list names it for every install.
-        <div className="absolute top-md right-sm flex -translate-y-1/2 opacity-0 transition-opacity duration-(--duration-fast) group-hover/version:opacity-100 focus-within:opacity-100 motion-reduce:transition-none">
+        <div className="absolute top-md right-sm z-20 flex -translate-y-1/2 opacity-0 transition-opacity duration-(--duration-fast) group-hover/version:opacity-100 focus-within:opacity-100 motion-reduce:transition-none">
           <F1Chip release={currentSeries} hooked={currentHooked} onToggle={() => toggleF1(currentSeries, currentHooked)} />
         </div>
       )}
-      <div
-        role="listbox"
-        aria-label="Houdini installs on this machine"
-        className={cn(
-          "absolute left-0 top-full z-10 mt-xs w-full origin-top overflow-hidden rounded-lg",
-          "bg-raised p-2xs shadow-pane ring-1 ring-hairline",
-          "transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none",
-          open ? "opacity-100 scale-100" : "pointer-events-none opacity-0 scale-[0.98]",
-        )}
-      >
-        {rows === null ? (
-          <p className="px-sm py-sm text-caption text-neutral-500">Looking for Houdini…</p>
-        ) : (
-          <>
-            {rows.length === 0 && <p className="px-sm py-sm text-caption text-neutral-500">No Houdini install found.</p>}
-            {rows.map((row) => {
-              const release = seriesOf(row.version);
-              const hooked = hookedIn(releases, release);
-              return (
-                <div
-                  key={row.version}
-                  className={cn("flex items-center rounded-md", !row.current && "pointer-hover:bg-neutral-100")}
-                >
-                  <button
-                    type="button"
-                    role="option"
-                    aria-selected={row.current}
-                    disabled={switching !== null}
-                    onClick={() => void pick(row)}
-                    className={cn(ROW, "min-w-0 flex-1", row.current ? "text-brand" : "text-neutral-800")}
-                  >
-                    <span className="truncate font-medium tracking-[-0.012em]">Houdini {row.version}</span>
-                    <span className="shrink-0 text-caption text-neutral-500">
-                      {indexState(row, switching === row.version, status)}
-                    </span>
-                  </button>
-                  {releases === null ? (
-                    <span
-                      aria-hidden="true"
-                      className={cn(CHIP, "invisible")}
-                    >
-                      F1
-                    </span>
-                  ) : (
-                    <F1Chip
-                      release={release}
-                      hooked={hooked}
-                      onToggle={() => toggleF1(release, hooked === true)}
-                    />
-                  )}
-                </div>
-              );
-            })}
-            {/* An install outside Program Files is invisible to the scan, and a
-                studio puts its builds wherever it likes. Onboarding asks with
-                the same call — see `pickInstall`. */}
-            <button
-              type="button"
-              role="option"
-              aria-selected={false}
-              disabled={switching !== null}
-              onClick={() => void browse()}
-              className={cn(ROW, "text-neutral-800 pointer-hover:bg-neutral-100")}
-            >
-              <span className="truncate font-medium tracking-[-0.012em]">Pick a folder…</span>
-              <span className="shrink-0 text-caption text-neutral-500">
-                {switching === PICK ? "Reading…" : "Elsewhere on this machine"}
-              </span>
-            </button>
-          </>
-        )}
-      </div>
     </div>
   );
 }
