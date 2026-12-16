@@ -2,6 +2,7 @@
 
 import { ChevronDown, List } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { Heading } from "@/lib/markdown/headings";
 import { TocList } from "./TocList";
 import "./FloatingPill.css";
@@ -19,6 +20,7 @@ export function FloatingPill({
   top,
   active,
   floating,
+  gutter,
 }: {
   headings: Heading[];
   /** Level of the shallowest heading on the page — depth 0 is measured from it. */
@@ -27,6 +29,8 @@ export function FloatingPill({
   active?: number;
   /** True once the inline list has scrolled out of view; the pill fades in. */
   floating: boolean;
+  /** The column in the layer over the scroller (Page.tsx), which the pill rides in. */
+  gutter: HTMLElement | null;
 }) {
   const floater = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -68,20 +72,19 @@ export function FloatingPill({
   // pl-3.5), putting the icon on the page's shared vertical axis.
   const pillAlign = "-ml-[15px] pl-3.5 pr-3";
 
-  return (
+  if (!gutter) return null;
+  return createPortal(
     <div
       ref={floater}
-      // Sticky in the reading column, not fixed to the window: the window has
-      // a panel down its left side, and a pill fixed to the window centres
-      // itself over that panel instead of over the page. The wrapper carries
-      // no height, so it lies over the text rather than pushing it down.
-      // It rides just under the page's bar, which stays at the top.
-      className={`print:hidden @min-toc:hidden sticky top-[calc(var(--page-bar-height)+0.5rem)] z-20 h-0 transition-opacity duration-300 ease-out motion-reduce:transition-none ${
-        floating ? "opacity-100" : "pointer-events-none opacity-0"
+      // In the reading column of the layer over the scroller, not fixed to the
+      // window: the window has a panel down its left side, and a pill fixed
+      // to the window centres itself over that panel instead of over the
+      // page. Out of the scroller, so a bounce of the page does not move it.
+      // It rides just under the page's bar, with the page's side padding.
+      className={`print:hidden @min-toc:hidden absolute inset-x-0 top-[calc(var(--page-bar-height)+0.5rem)] h-0 px-page-x transition-opacity duration-300 ease-out motion-reduce:transition-none ${
+        floating ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
       }`}
     >
-      {/* Already inside the article, so the column's padding is not added
-          again here. */}
       <div className="flex">
         <div className="relative">
           <button
@@ -109,14 +112,18 @@ export function FloatingPill({
             // address bar hidden, so a panel sized against it runs off the
             // bottom of the screen under Safari's bottom bar. svh is the
             // smallest state — the panel fits with every bar on screen.
-            style={{ maxHeight: "calc(100svh - var(--spacing-titlebar) - 6rem)" }}
+            // It ends 1rem above the foot of the window. Everything above it
+            // in the column (the bar, the pill and their gaps) is zoomed by
+            // the text size; the window and the title bar are not.
+            style={{ maxHeight: "calc((100svh - var(--spacing-titlebar) - 1rem) / var(--text-zoom, 1) - var(--page-bar-height) - 3.5rem)" }}
             className={`-ml-[15px] absolute left-0 top-full mt-2 w-[min(20rem,calc(100vw-3rem))] overflow-y-auto overscroll-contain border border-border bg-background rounded-2xl shadow-xl shadow-black/20 p-1.5 origin-top-left transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none ${expanded ? "opacity-100 scale-100" : "pointer-events-none opacity-0 scale-[0.98]"}`}
           >
             <TocList headings={headings} top={top} active={active} padded onNavigate={() => setOpen(false)} />
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    gutter,
   );
 }
 

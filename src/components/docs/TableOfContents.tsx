@@ -175,7 +175,7 @@ export function TableOfContents({ headings, gutter }: { headings: Heading[]; gut
         )}
       </nav>
 
-      <FloatingPill headings={headings} top={top} active={active} floating={floating} />
+      <FloatingPill headings={headings} top={top} active={active} floating={floating} gutter={gutter} />
     </>
   );
 }
