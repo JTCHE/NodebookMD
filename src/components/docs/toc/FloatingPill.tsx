@@ -2,7 +2,8 @@
 
 import { List } from "lucide-react";
 import { MenuChevron } from "@/components/ui/MenuChevron";
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
+import { useMenu } from "@/lib/ui/menu";
 import { createPortal } from "react-dom";
 import type { Heading } from "@/lib/markdown/headings";
 import { TocList } from "./TocList";
@@ -34,29 +35,12 @@ export function FloatingPill({
   /** The column in the layer over the scroller (Page.tsx), which the pill rides in. */
   gutter: HTMLElement | null;
 }) {
-  const floater = useRef<HTMLDivElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
+  // The keys, the focus and a press outside, as in every drop-down.
+  const { open, setOpen, container: floater, menu: panel, trigger, onKeyDown } = useMenu();
   // The panel is open only while both are true, so scrolling back to the
   // inline list closes it without an effect — TableOfContents owns the one
   // intersection observer that drives `floating`.
   const expanded = open && floating;
-
-  useEffect(() => {
-    if (!open) return;
-    function onDown(e: MouseEvent) {
-      if (!floater.current?.contains(e.target as Node)) setOpen(false);
-    }
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setOpen(false);
-    }
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
 
   // Open onto the section you are reading: on a long page the active row is
   // usually far below the fold. scrollTop rather than scrollIntoView, which
@@ -92,6 +76,7 @@ export function FloatingPill({
           radius="20px"
           className="-ml-[15px]"
           bodyRef={panel}
+          onKeyDown={onKeyDown}
           // svh, not vh or dvh: 100vh on iOS means the viewport with the
           // address bar hidden, so a panel sized against it runs off the
           // bottom of the screen under Safari's bottom bar. svh is the
@@ -107,8 +92,9 @@ export function FloatingPill({
           }}
           head={
             <button
+              ref={trigger}
               type="button"
-              onClick={(() => setOpen((v) => !v))}
+              onClick={() => setOpen((was) => !was)}
               aria-expanded={expanded}
               aria-label="Table of contents"
               // Open, the pill is the menu's tab: the tab draws its fill.

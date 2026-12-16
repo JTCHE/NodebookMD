@@ -1844,6 +1844,12 @@ span.doc-icon.inline-icon-large {
   border-color: transparent;
   box-shadow: none;
 }
+/* While the keys move through a menu (useMenu), only the focused row is lit:
+   the row under a still pointer drops its hover. */
+[data-menu-keys] :is([role="menuitem"], [role="option"], [data-menu-item]):hover:not(:focus-visible),
+[data-menu-keys] [data-menu-item]:hover:not(:focus-visible) > * {
+  background-color: transparent;
+}
 .unfolding-menu-tab {
   corner-shape: squircle;
   position: relative;

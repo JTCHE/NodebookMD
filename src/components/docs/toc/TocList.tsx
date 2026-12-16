@@ -52,9 +52,10 @@ export function TocList({
               onNavigate?.();
             }}
             aria-current={active === i ? "location" : undefined}
+            data-menu-item={padded ? "" : undefined}
             // Indent is data, and it has to beat the horizontal padding below.
             style={padded ? undefined : { paddingLeft: `${depth * 0.75}rem` }}
-            className={`group block cursor-interactive no-underline leading-snug transition-colors ${
+            className={`group block cursor-interactive no-underline leading-snug outline-none transition-colors ${
               // In the panel, the rows touch: the link is all hit area, and
               // the section gap is padding above the row's surface, not in it.
               padded ? (startsSection ? "pt-2" : "") : `${rowHit} ${startsSection ? sectionGap : ""}`
@@ -70,7 +71,7 @@ export function TocList({
               // (UnfoldingMenu), and the menu's medium weight.
               <span
                 style={{ paddingLeft: `${0.625 + depth * 0.75}rem` }}
-                className="block truncate rounded-md py-1.5 pr-2.5 font-medium transition-colors group-hover:bg-neutral-100 dark:group-hover:bg-neutral-300"
+                className="block truncate rounded-md py-1.5 pr-2.5 font-medium transition-colors group-hover:bg-neutral-100 group-focus-visible:bg-neutral-100 dark:group-hover:bg-neutral-300 dark:group-focus-visible:bg-neutral-300"
               >
                 {h.text}
               </span>

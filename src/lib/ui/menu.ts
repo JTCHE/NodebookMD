@@ -22,7 +22,8 @@ export const MENU_ITEM =
 
 export const MENU_ICON = "size-3.5 shrink-0 text-neutral-500";
 
-const ITEMS = "[role=menuitem], [role=option]";
+/** A row the keys move through. `data-menu-item` marks a row that is a link, not a menu item (the table of contents). */
+const ITEMS = "[role=menuitem], [role=option], [data-menu-item]";
 
 /**
  * The menu opens with the focus on the chosen item, or on the first, and
@@ -43,15 +44,43 @@ export function useMenu() {
     if (!open) return;
     const frame = requestAnimationFrame(() => {
       const list = menu.current;
-      (list?.querySelector<HTMLElement>("[aria-selected=true]") ?? list?.querySelector<HTMLElement>(ITEMS))?.focus();
+      // preventScroll: the caller puts the chosen row in view itself, inside
+      // the menu, and the page under it must not move.
+      (list?.querySelector<HTMLElement>("[aria-selected=true], [aria-current]") ?? list?.querySelector<HTMLElement>(ITEMS))?.focus({ preventScroll: true });
     });
     const outside = (event: MouseEvent) => {
       if (!container.current?.contains(event.target as Node)) setOpen(false);
     };
+    // One lit row: the pointer takes the focus to the row under it, and ends
+    // the keys' hold on the highlight (see `[data-menu-keys]` in globals.css).
+    // The browser also sends a move when the page changes under a still
+    // pointer; only a real move counts.
+    let last = "";
+    const point = (event: PointerEvent) => {
+      const control = container.current;
+      const at = `${event.screenX},${event.screenY}`;
+      if (!control || at === last) return;
+      const first = last === "";
+      last = at;
+      if (first) return;
+      delete control.dataset.menuKeys;
+      const row = (event.target as Element).closest<HTMLElement>(ITEMS);
+      if (row && row !== document.activeElement && menu.current?.contains(row)) row.focus({ preventScroll: true });
+    };
+    // While the keys move, the row under a still pointer gives up its hover.
+    // Caught before any handler: a list may handle its own arrows (MenuList).
+    const keys = (event: KeyboardEvent) => {
+      if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) container.current?.setAttribute("data-menu-keys", "");
+    };
     document.addEventListener("mousedown", outside);
+    document.addEventListener("pointermove", point);
+    document.addEventListener("keydown", keys, true);
     return () => {
       cancelAnimationFrame(frame);
       document.removeEventListener("mousedown", outside);
+      document.removeEventListener("pointermove", point);
+      document.removeEventListener("keydown", keys, true);
+      delete container.current?.dataset.menuKeys;
     };
   }, [open]);
 
