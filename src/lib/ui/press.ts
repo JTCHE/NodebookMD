@@ -94,4 +94,10 @@ export function startPress() {
   };
   document.addEventListener("pointerup", release, true);
   document.addEventListener("pointercancel", release, true);
+  // A press that takes the window away — minimize, a new window in front —
+  // ends while the window has no focus, so its pointerup never comes here.
+  window.addEventListener("blur", () => {
+    pressed = null;
+    release();
+  });
 }
