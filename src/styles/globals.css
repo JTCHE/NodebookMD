@@ -208,6 +208,10 @@ a {
   --code-ground: oklch(0.15 var(--tint) var(--accent-hue, 52));
   --page-x: 1.5rem;
   --radius: 8px;
+  /* The window's corner, and the corner of a button 4px in from it. The OS
+     gives the real values at start (useWindowCorner). */
+  --window-corner: 0px;
+  --window-corner-button: var(--radius-md);
   --icon-stroke: 1px;
   --light: 0.5px;
   --2xs: 2px;
@@ -262,7 +266,7 @@ a {
   /* The ground of the title bar and the panel, one step under the page. */
   --chrome: var(--neutral-100);
   --elevation-field: 0 1px 2px 0 oklch(0 0 0 / 5%), 0 6px 16px -4px oklch(0 0 0 / 6%);
-  --elevation-pane: 0 4px 12px 0 oklch(0 0 0 / 8%);
+  --elevation-pane: 0 4px 12px oklch(0 0 0 / 8%);
   --elevation-chip: 0 1px 0.75px 0 oklch(0 0 0 / 8%);
   --background: var(--neutral-0);
   --foreground: var(--neutral-950);
@@ -315,7 +319,7 @@ a {
   --chrome: oklch(0.118 var(--tint) var(--accent-hue, 52));
   --scrim-wash: oklch(0 0 0 / 80%);
   --elevation-field: 0 12px 28px 0 oklch(0 0 0 / 45%);
-  --elevation-pane: 0 4px 12px 0 oklch(0 0 0 / 45%);
+  --elevation-pane: 0 4px 12px oklch(0 0 0 / 45%);
 
   /* A drop shadow shows nothing on a near-black panel, so the chip gets a lit top edge. */
   --elevation-chip: inset 0 1px 0 0 oklch(1 0 0 / 6%);
@@ -1810,5 +1814,76 @@ span.doc-icon.inline-icon-large {
 :root[data-motion="reduce"] .tab-feet,
 :root[data-motion="reduce"] .tab-feet::before,
 :root[data-motion="reduce"] .tab-feet::after {
+  transition: none;
+}
+
+/* UnfoldingMenu: the button turns into a tab of its own size, and the menu
+   unfolds under it. The tab's top corners are the button's; it stands on the
+   menu on a concave foot as large as those corners, as a tab of the tab bar
+   stands on the page. The menu's other corners nest its rows (item corner
+   6px, padding 4px). One drop shadow follows the whole shape, foot included, and a
+   hairline-thin one draws its edge. */
+.unfolding-menu {
+  --foot: var(--radius-lg);
+  min-width: calc(var(--tab-width) + var(--foot));
+  filter: drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent)
+    drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent);
+  transition: filter var(--duration-base) var(--ease-out-quint);
+}
+/* A border cannot follow the foot's curve, so four 1px shadows draw the
+   edge. Same tokens as the open version picker (OPEN_LOOK): --hairline for
+   the edge, --elevation-pane for the drop. */
+.unfolding-menu[data-open="true"] {
+  filter: drop-shadow(1px 0 0 var(--hairline)) drop-shadow(-1px 0 0 var(--hairline))
+    drop-shadow(0 1px 0 var(--hairline)) drop-shadow(0 -1px 0 var(--hairline)) drop-shadow(var(--elevation-pane));
+}
+/* Open, the tab is the button's fill: the button's own fill, border and
+   shadow give way, whatever its closed look is. */
+.unfolding-menu-head[data-open="true"] > * {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.unfolding-menu-tab {
+  corner-shape: squircle;
+  position: relative;
+  width: var(--tab-width);
+  height: var(--tab-height);
+  border-radius: var(--tab-radius) var(--tab-radius) 0 0;
+  background: var(--popover);
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-out-quint);
+}
+.unfolding-menu-tab::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: var(--foot);
+  height: var(--foot);
+}
+.unfolding-menu[data-align="right"] .unfolding-menu-tab {
+  margin-left: auto;
+}
+.unfolding-menu[data-align="right"] .unfolding-menu-tab::before {
+  right: 100%;
+  background: radial-gradient(circle at 0 0, transparent calc(var(--foot) - 0.5px), var(--popover) var(--foot));
+}
+.unfolding-menu[data-align="left"] .unfolding-menu-tab::before {
+  left: 100%;
+  background: radial-gradient(circle at 100% 0, transparent calc(var(--foot) - 0.5px), var(--popover) var(--foot));
+}
+.unfolding-menu[data-open="true"] .unfolding-menu-tab {
+  opacity: 1;
+}
+.unfolding-menu-body {
+  corner-shape: squircle;
+  background: var(--popover);
+  border-radius: 10px 0 10px 10px;
+}
+.unfolding-menu[data-align="left"] .unfolding-menu-body {
+  border-radius: 0 10px 10px 10px;
+}
+:root[data-motion="reduce"] .unfolding-menu,
+:root[data-motion="reduce"] .unfolding-menu-tab {
   transition: none;
 }

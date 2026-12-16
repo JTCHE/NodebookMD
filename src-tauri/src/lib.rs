@@ -10,6 +10,7 @@ pub mod preview;
 pub mod server;
 pub mod telemetry;
 mod web_process;
+mod window_corner;
 pub mod tray;
 pub mod update;
 
@@ -1350,6 +1351,7 @@ pub fn run() {
         })
         .on_window_event(tray::on_window_event)
         .invoke_handler(tauri::generate_handler![
+            window_corner::window_corner,
             installs,
             available_installs,
             current_install,

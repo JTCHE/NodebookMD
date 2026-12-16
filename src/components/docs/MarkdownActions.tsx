@@ -1,4 +1,5 @@
-import { Check, ChevronDown, Copy, Download, FileText, Link2, SquareArrowOutUpRight } from "lucide-react";
+import { Check, Copy, Download, FileText, Link2, SquareArrowOutUpRight } from "lucide-react";
+import { MenuChevron } from "@/components/ui/MenuChevron";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useMenu } from "@/lib/ui/menu";
@@ -192,7 +193,7 @@ export function MarkdownActions({ markdown, path, title }: { markdown: string; p
       head={
         // One pill for the split control: hover and the focus ring both wrap
         // the copy button and the chevron. Open, the menu's panel is its look.
-        <div className="group/copy inline-flex rounded-lg transition-colors [corner-shape:squircle] pointer-hover:not-has-[[aria-expanded=true]]:bg-muted active:not-has-[[aria-expanded=true]]:bg-neutral-200 has-[:focus-visible]:ring-1 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-neutral-400">
+        <div className="group/copy inline-flex rounded-lg transition-colors [corner-shape:squircle] pointer-hover:bg-muted active:bg-neutral-200 has-[:focus-visible]:ring-1 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-neutral-400">
           <Hint label="Copy as Markdown" keys={`${COMMAND_KEY}+C`}>
           <button
             ref={button}
@@ -219,12 +220,9 @@ export function MarkdownActions({ markdown, path, title }: { markdown: string; p
             aria-haspopup="menu"
             aria-expanded={open}
             onClick={() => setOpen((was) => !was)}
-            className={cn(ACTION, QUIET, "w-[26px] justify-center rounded-l-none border-l border-transparent px-0 group-hover/copy:border-hairline group-has-[[aria-expanded=true]]/copy:border-hairline pointer-hover:bg-transparent active:bg-transparent focus-visible:ring-0 group-hover/copy:text-foreground group-has-[[aria-expanded=true]]/copy:text-foreground")}
+            className={cn(ACTION, QUIET, "w-[26px] justify-center rounded-l-none border-l border-transparent px-0 group-hover/copy:border-hairline pointer-hover:bg-transparent active:bg-transparent focus-visible:ring-0 group-hover/copy:text-foreground group-has-[[aria-expanded=true]]/copy:text-foreground")}
           >
-            <ChevronDown
-              className={cn("size-3.5 transition-transform duration-150 motion-reduce:transition-none", open && "rotate-180")}
-              aria-hidden="true"
-            />
+            <MenuChevron open={open} className="size-3.5" />
           </button>
           </Hint>
         </div>

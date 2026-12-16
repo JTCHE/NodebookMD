@@ -134,7 +134,12 @@ export function Sidebar({
         // 8px in, and every row gives its own 8px back as padding, so the
         // panel's text stands on one axis 16px from the window's edge.
         "relative flex shrink-0 flex-col gap-ms overflow-hidden bg-chrome p-sm",
-        floating && "h-full rounded-xl border border-hairline shadow-pane",
+        // --sidebar-corner-button: the corner of a button 4px in from the
+        // panel's corner. Docked, that corner is the window's; floating, it is
+        // the card's inner edge (its radius less the 1px border).
+        floating
+          ? "h-full rounded-xl border border-hairline shadow-pane [--sidebar-corner-button:calc(var(--radius-xl)-5px)]"
+          : "[--sidebar-corner-button:var(--window-corner-button)]",
         className,
       )}
     >

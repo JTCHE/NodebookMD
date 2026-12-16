@@ -1,10 +1,12 @@
 "use client";
 
-import { ChevronDown, List } from "lucide-react";
+import { List } from "lucide-react";
+import { MenuChevron } from "@/components/ui/MenuChevron";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Heading } from "@/lib/markdown/headings";
 import { TocList } from "./TocList";
+import { UnfoldingMenu } from "@/components/ui/UnfoldingMenu";
 import "./FloatingPill.css";
 
 /**
@@ -68,10 +70,6 @@ export function FloatingPill({
     if (row) el.scrollTop = row.offsetTop - el.clientHeight / 2 + row.offsetHeight / 2;
   }, [open, active]);
 
-  // The negative margin cancels the pill's border and left padding (1px +
-  // pl-3.5), putting the icon on the page's shared vertical axis.
-  const pillAlign = "-ml-[15px] pl-3.5 pr-3";
-
   if (!gutter) return null;
   return createPortal(
     <div
@@ -86,41 +84,47 @@ export function FloatingPill({
       }`}
     >
       <div className="flex">
-        <div className="relative">
-          <button
-            type="button"
-            onClick={(() => setOpen((v) => !v))}
-            aria-expanded={expanded}
-            aria-label="Table of contents"
-            className={`relative inline-flex max-w-[min(20rem,calc(100vw-3rem))] items-center gap-2 h-10 ${pillAlign} text-sm font-medium text-foreground bg-background border border-border rounded-full shadow-lg shadow-black/10 transition-colors hover:bg-accent outline-none focus-visible:ring-2 focus-visible:ring-ring/40 cursor-interactive`}
-          >
-            <List className="size-4 shrink-0 text-muted-foreground" />
-            {/* Keyed on the section, so each new title animates in on its own. */}
-            <span key={active ?? "none"} className="toc-label truncate">
-              {(active === undefined ? undefined : headings[active]?.text) ?? "On this page"}
-            </span>
-            <ChevronDown
-              className={`size-3.5 shrink-0 text-muted-foreground transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-                open ? "rotate-180" : ""
-              }`}
-            />
-          </button>
-
-          <div
-            ref={panel}
-            // svh, not vh or dvh: 100vh on iOS means the viewport with the
-            // address bar hidden, so a panel sized against it runs off the
-            // bottom of the screen under Safari's bottom bar. svh is the
-            // smallest state — the panel fits with every bar on screen.
-            // It ends 1rem above the foot of the window. Everything above it
-            // in the column (the bar, the pill and their gaps) is zoomed by
-            // the text size; the window and the title bar are not.
-            style={{ maxHeight: "calc((100svh - var(--spacing-titlebar) - 1rem) / var(--text-zoom, 1) - var(--page-bar-height) - 3.5rem)" }}
-            className={`-ml-[15px] absolute left-0 top-full mt-2 w-[min(20rem,calc(100vw-3rem))] overflow-y-auto overscroll-contain border border-border bg-background rounded-2xl shadow-xl shadow-black/20 p-1.5 origin-top-left transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none ${expanded ? "opacity-100 scale-100" : "pointer-events-none opacity-0 scale-[0.98]"}`}
-          >
-            <TocList headings={headings} top={top} active={active} padded onNavigate={() => setOpen(false)} />
-          </div>
-        </div>
+        {/* -ml-[15px] cancels the pill's border and left padding (1px +
+            pl-3.5), putting the icon on the page's shared vertical axis. */}
+        <UnfoldingMenu
+          open={expanded}
+          align="left"
+          radius="20px"
+          className="-ml-[15px]"
+          bodyRef={panel}
+          // svh, not vh or dvh: 100vh on iOS means the viewport with the
+          // address bar hidden, so a panel sized against it runs off the
+          // bottom of the screen under Safari's bottom bar. svh is the
+          // smallest state — the panel fits with every bar on screen.
+          // It ends 1rem above the foot of the window. Everything above it
+          // in the column (the bar, its gap and the pill) is zoomed by the
+          // text size; the window and the title bar are not.
+          bodyStyle={{
+            width: "min(20rem, calc(100vw - 3rem))",
+            maxHeight: "calc((100svh - var(--spacing-titlebar) - 1rem) / var(--text-zoom, 1) - var(--page-bar-height) - 3rem)",
+            overflowY: "auto",
+            overscrollBehavior: "contain",
+          }}
+          head={
+            <button
+              type="button"
+              onClick={(() => setOpen((v) => !v))}
+              aria-expanded={expanded}
+              aria-label="Table of contents"
+              // Open, the pill is the menu's tab: the tab draws its fill.
+              className="relative inline-flex max-w-[min(20rem,calc(100vw-3rem))] items-center gap-2 h-10 pl-3.5 pr-3 text-sm font-medium text-foreground border rounded-full transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/40 cursor-interactive bg-background border-border shadow-lg shadow-black/10 hover:bg-accent"
+            >
+              <List className="size-4 shrink-0 text-muted-foreground" />
+              {/* Keyed on the section, so each new title animates in on its own. */}
+              <span key={active ?? "none"} className="toc-label truncate">
+                {(active === undefined ? undefined : headings[active]?.text) ?? "On this page"}
+              </span>
+              <MenuChevron open={open} className="size-3.5 text-muted-foreground" />
+            </button>
+          }
+        >
+          <TocList headings={headings} top={top} active={active} padded onNavigate={() => setOpen(false)} />
+        </UnfoldingMenu>
       </div>
     </div>,
     gutter,

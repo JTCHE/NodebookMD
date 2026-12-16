@@ -11,10 +11,10 @@
  * spec: Local — Multiple Houdini Versions, Local — What the help pane shows.
  */
 import { useEffect, useRef, useState } from "react";
+import { MenuChevron } from "@/components/ui/MenuChevron";
 import { useHoverTip } from "@/lib/ui/hover-tip";
 import { useLocation } from "react-router";
 import { cn } from "@/lib/utils";
-import { Icons } from "@/lib/ui/icons";
 import { invoke, inTauri } from "@/lib/backend";
 import { hooked as hookedIn, readReleases, seriesOf, setHelpServer, useReleases } from "@/lib/help-server";
 import { announceBuildChanged, indexedShare, pagesLabel, pickInstall, useIndex, type IndexStatus } from "@/lib/install";
@@ -22,6 +22,7 @@ import { showToast } from "@/components/ui/toast-notification";
 import { TooltipBox } from "@/components/docs/Tooltip";
 import { APP_NAME } from "@/lib/brand";
 import { UnfoldingSurface } from "@/components/ui/UnfoldingSurface";
+import { PANEL_ROW_HOVER } from "@/lib/ui/menu";
 
 interface VersionSelectorProps {
   /** `null` while the install is still being read. */
@@ -131,7 +132,7 @@ function Card({
             {version ? `Houdini ${version}` : version === null ? "Houdini" : "No Houdini install found"}
           </span>
           {/* The chevron stands on the name it opens, so the name reads as the control. */}
-          <Icons.expanded className="size-glyph shrink-0 text-neutral-400 transition-colors duration-(--duration-fast) group-hover/card:text-neutral-700 motion-reduce:transition-none" />
+          <MenuChevron open={!!expanded} className="size-glyph text-neutral-400 transition-colors duration-(--duration-fast) group-hover/card:text-neutral-700 motion-reduce:transition-none" />
         </span>
         <span className="truncate text-caption leading-[14px] text-neutral-500 tabular-nums">
           {pageCount === null ? "Reading the install…" : pagesLabel(pageCount, status)}
@@ -194,7 +195,7 @@ function F1Chip({
         className={cn(
           CHIP,
           !known
-            ? "cursor-default border-hairline text-neutral-300"
+            ? "cursor-default border-hairline text-neutral-500 opacity-50"
             : hooked
               ? "cursor-interactive border-brand/40 bg-brand/10 text-brand"
               : "cursor-interactive border-hairline text-neutral-400 pointer-hover:text-neutral-700",
@@ -345,7 +346,7 @@ function Picker({ version, pageCount, className }: VersionSelectorProps) {
                 const release = seriesOf(row.version);
                 const hooked = hookedIn(releases, release);
                 return (
-                  <div key={row.version} className={cn("flex items-center pointer-hover:bg-neutral-100", ROW_RADIUS)}>
+                  <div key={row.version} className={cn("flex items-center pointer-hover:bg-neutral-100", PANEL_ROW_HOVER, ROW_RADIUS)}>
                     <button
                       type="button"
                       role="option"
@@ -378,7 +379,7 @@ function Picker({ version, pageCount, className }: VersionSelectorProps) {
                 aria-selected={false}
                 disabled={switching !== null}
                 onClick={() => void browse()}
-                className={cn(ROW, "text-neutral-800 pointer-hover:bg-neutral-100")}
+                className={cn(ROW, "text-neutral-800 pointer-hover:bg-neutral-100", PANEL_ROW_HOVER)}
               >
                 <span className="truncate font-medium tracking-[-0.012em]">Pick a folder…</span>
                 <span className="shrink-0 text-caption text-neutral-500">

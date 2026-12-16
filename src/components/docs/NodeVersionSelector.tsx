@@ -1,4 +1,5 @@
-import { Check, ChevronDown } from "lucide-react";
+import { Check } from "lucide-react";
+import { MenuChevron } from "@/components/ui/MenuChevron";
 import { useNavigate } from "react-router";
 import { Hint } from "@/components/ui/Hint";
 import { cn } from "@/lib/utils";
@@ -65,15 +66,12 @@ export function NodeVersionSelector({ versions, path }: { versions: NodeVersion[
           // the menu's panel is its look.
           "inline-flex h-6 cursor-interactive items-center gap-1 rounded-md px-2 text-xs transition-colors duration-(--duration-fast) [corner-shape:squircle] focus-ring motion-reduce:transition-none",
           onLatest
-            ? "text-neutral-600 pointer-hover:not-aria-expanded:bg-muted pointer-hover:text-foreground aria-expanded:text-foreground"
-            : "not-aria-expanded:bg-brand/10 text-brand-700 dark:text-brand-bright pointer-hover:not-aria-expanded:bg-brand/15",
+            ? "text-neutral-600 pointer-hover:bg-muted pointer-hover:text-foreground aria-expanded:text-foreground"
+            : "bg-brand/10 text-brand-700 dark:text-brand-bright pointer-hover:bg-brand/15",
         )}
       >
         {named(current.label)}
-        <ChevronDown
-          className={cn("-mr-0.5 size-3 transition-transform duration-150 motion-reduce:transition-none", open && "rotate-180")}
-          aria-hidden="true"
-        />
+        <MenuChevron open={open} className="-mr-0.5 size-3" />
       </button>
       }
     >

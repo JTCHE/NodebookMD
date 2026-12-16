@@ -116,7 +116,7 @@ export function TitleBar({ docked, sidebarOpen, onToggleSidebar, showTrail, bare
           // The floating panel closes on a press outside it; this press is the
           // button's own, and must toggle it instead.
           data-sidebar-toggle=""
-          className={cn(BAR_BUTTON, !nativeFrame && "rounded-tl-[4px]")}
+          className={cn(BAR_BUTTON, !nativeFrame && "rounded-tl-(--window-corner-button)")}
           onClick={onToggleSidebar}
         >
           <Icons.sidebarToggle className="size-4" />
@@ -252,7 +252,7 @@ function PinButton({ corner }: { corner: boolean }) {
       tabIndex={-1}
       aria-label={pinned ? "Stop keeping on top" : "Keep on top"}
       aria-pressed={pinned}
-      className={cn(CAPTION_BUTTON, TOOL_WIDTH, corner && "rounded-tr-xl", pinned && "text-brand")}
+      className={cn(CAPTION_BUTTON, TOOL_WIDTH, corner && "rounded-tr-(--window-corner)", pinned && "text-brand")}
       onClick={toggle}
     >
       {/* Drawn as a caption button: the same box, ink and glyph size as the

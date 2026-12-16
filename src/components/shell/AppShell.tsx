@@ -25,6 +25,7 @@ import { Onboarding, useOnboarding } from "@/components/onboarding/Onboarding";
 import { Lightbox } from "@/components/docs/Lightbox";
 import { ContextMenu } from "./ContextMenu";
 import { TitleBar } from "./TitleBar";
+import { useWindowCorner } from "@/lib/ui/window-corner";
 import { Sidebar, storedWidth } from "./Sidebar";
 import { REVEAL } from "./sidebar/PageTree";
 import { SettingsDialog } from "@/components/settings/SettingsDialog";
@@ -70,6 +71,7 @@ function onResize(change: () => void) {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const location = useLocation();
+  useWindowCorner();
   // Closed by default inside Houdini's help pane: that window is small, and
   // giving the page its full width back matters more there than in the
   // desktop window, which has room to spare. The reader can still open it.

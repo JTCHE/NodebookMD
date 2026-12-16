@@ -66,11 +66,11 @@ export function TocList({
                 that fits on one line wraps to two when marked, so the list
                 either moves or keeps a blank line under the row for it. */}
             {padded ? (
-              // Every surface is the same size. 10px is concentric with the
-              // panel: its 16px corner less its 6px padding.
+              // Every surface is the same size, with the menu's row corner
+              // (UnfoldingMenu), and the menu's medium weight.
               <span
                 style={{ paddingLeft: `${0.625 + depth * 0.75}rem` }}
-                className="block truncate rounded-[10px] py-1.5 pr-2.5 transition-colors group-hover:bg-accent/70"
+                className="block truncate rounded-md py-1.5 pr-2.5 font-medium transition-colors group-hover:bg-neutral-100 dark:group-hover:bg-neutral-300"
               >
                 {h.text}
               </span>

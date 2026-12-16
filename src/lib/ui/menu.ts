@@ -11,10 +11,14 @@ import { ROW_INTERACTION } from "./interactive";
 export const MENU_SURFACE =
   "rounded-[11px] [corner-shape:squircle] border border-hairline bg-raised p-1 shadow-xl shadow-black/10 pop-in";
 
+/** The hover of a row on a menu or an unfolded panel. In dark the panel is
+    already a lifted shade (neutral-100), so a hovered row goes two steps
+    lighter: one step is the panel's own colour, and shows nothing. */
+export const PANEL_ROW_HOVER = "dark:pointer-hover:bg-neutral-300 dark:focus-visible:bg-neutral-300";
+
 export const MENU_ITEM =
   "flex w-full items-center gap-2.5 rounded-md [corner-shape:squircle] px-sm py-[7px] text-left text-row text-neutral-800 " + ROW_INTERACTION +
-  // In dark the panel is already a lifted shade, so a hovered row goes one step lighter, not darker.
-  " dark:pointer-hover:bg-neutral-300 dark:focus-visible:bg-neutral-300";
+  " " + PANEL_ROW_HOVER;
 
 export const MENU_ICON = "size-3.5 shrink-0 text-neutral-500";
 
@@ -52,13 +56,23 @@ export function useMenu() {
   }, [open]);
 
   function onKeyDown(event: React.KeyboardEvent) {
-    if (!open) return;
+    if (!open) {
+      // A menu button opens on an arrow, as on a click.
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        setOpen(true);
+      }
+      return;
+    }
     const items = [...(menu.current?.querySelectorAll<HTMLElement>(ITEMS) ?? [])];
     const at = items.indexOf(document.activeElement as HTMLElement);
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
     if (step) {
       event.preventDefault();
       items[(at + step + items.length) % items.length]?.focus();
+    } else if (event.key === "Home" || event.key === "End") {
+      event.preventDefault();
+      items.at(event.key === "Home" ? 0 : -1)?.focus();
     } else if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();

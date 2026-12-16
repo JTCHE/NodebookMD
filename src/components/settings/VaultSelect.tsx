@@ -6,7 +6,8 @@
  * a vault", and Send to Obsidian asks. With no vault listed, the menu holds
  * only the folder picker. A long list scrolls inside the menu.
  */
-import { Check, ChevronDown, FolderOpen } from "lucide-react";
+import { Check, FolderOpen } from "lucide-react";
+import { MenuChevron } from "@/components/ui/MenuChevron";
 import { cn } from "@/lib/utils";
 import { MENU_ICON, MENU_ITEM, useMenu } from "@/lib/ui/menu";
 import { UnfoldingMenu } from "@/components/ui/UnfoldingMenu";
@@ -48,10 +49,7 @@ export function VaultSelect({ value, onChange }: { value: string | null; onChang
         )}
       >
         <span className="min-w-0 truncate">{chosen?.name ?? "Choose a vault"}</span>
-        <ChevronDown
-          aria-hidden="true"
-          className={cn("size-3.5 shrink-0 text-neutral-500 transition-transform duration-150 motion-reduce:transition-none", open && "rotate-180")}
-        />
+        <MenuChevron open={open} className="size-3.5 text-neutral-500" />
       </button>
     }>
         <div ref={menu} role="listbox" aria-label="Obsidian vaults" className="w-[240px] outline-none">

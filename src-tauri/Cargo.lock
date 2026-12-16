@@ -2385,6 +2385,7 @@ dependencies = [
  "drag",
  "engine",
  "include_dir",
+ "objc2",
  "rayon",
  "reqwest",
  "rusqlite",
