@@ -62,17 +62,20 @@ export function TableOfContents({ headings }: { headings: Heading[] }) {
 
   // The active row stays in view: the list scrolls by the least that shows it,
   // with one row of room past it. scrollTop, not scrollIntoView, which scrolls
-  // the article too.
+  // the article too. A list that fits does not scroll at all: a clipped box
+  // still takes a scrollTop, and the rounding above would move it by that
+  // couple of px as the active row changes.
   useEffect(() => {
     const list = sidebarList.current;
+    if (list && !sidebarOverflows) list.scrollTop = 0;
     const row = list?.querySelector<HTMLElement>("[aria-current]");
-    if (!list || !row) return;
+    if (!list || !row || !sidebarOverflows) return;
     const box = list.getBoundingClientRect();
     const at = row.getBoundingClientRect();
     const room = at.height * 1.5;
     if (at.top < box.top + room) list.scrollTop -= box.top + room - at.top;
     else if (at.bottom > box.bottom - room) list.scrollTop += at.bottom - (box.bottom - room);
-  }, [active]);
+  }, [active, sidebarOverflows]);
 
   /* The inline list leaving the top of the scroller is what promotes the pill.
      The watch is set by a ref callback, not by an effect: the list is not on
