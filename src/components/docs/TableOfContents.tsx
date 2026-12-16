@@ -2,6 +2,7 @@
 
 import { ChevronDown } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import { FADE_OUT, useOverflow } from "@/lib/ui/overflow";
 import type { Heading } from "@/lib/markdown/headings";
@@ -34,7 +35,9 @@ const LONG = 5;
  *  - which hands over to a floating pill (FloatingPill), top left, once it
  *    scrolls away.
  */
-export function TableOfContents({ headings }: { headings: Heading[] }) {
+/** `gutter`: the column in the layer over the scroller (Page.tsx), which the
+    side list hangs off. */
+export function TableOfContents({ headings, gutter }: { headings: Heading[]; gutter: HTMLElement | null }) {
   const [floating, setFloating] = useState(false);
   const [expanded, setExpanded] = useState(false);
   // A new page, which is a new list. The state below belongs to the page that
@@ -123,15 +126,13 @@ export function TableOfContents({ headings }: { headings: Heading[] }) {
           window: the window has a panel down its left side, so a list placed
           against the window centres itself over the reading column and lands
           on the page's own header. */}
-      {/* It hangs from the top of the page's bar and stays there, and its
-          title is centred in a box as tall as the bar, so "On this page" is
-          always on the breadcrumbs' line. The list under the title scrolls on
-          its own and is never taller than the scroller. */}
-      <div className="not-prose print:hidden hidden @min-toc:block absolute top-0 left-full ml-lg h-full w-44">
-        <nav
-          aria-label="On this page"
-          className="sticky top-0 flex max-h-[calc(100dvh-var(--spacing-titlebar))] flex-col"
-        >
+      {/* It hangs from the top of the page's bar, in the layer over the
+          scroller, and its title is centred in a box as tall as the bar, so
+          "On this page" is always on the breadcrumbs' line. The list under
+          the title scrolls on its own and is never taller than the pane. */}
+      {gutter && createPortal(
+      <div className="not-prose print:hidden hidden @min-toc:block absolute top-0 left-full ml-lg h-full w-44 pointer-events-auto">
+        <nav aria-label="On this page" className="flex max-h-full flex-col">
           <p className="flex h-(--page-bar-height) shrink-0 items-center text-sm font-medium text-foreground">On this page</p>
           <div
             ref={sidebarList}
@@ -140,7 +141,8 @@ export function TableOfContents({ headings }: { headings: Heading[] }) {
             <TocList headings={headings} top={top} active={active} density="tight" />
           </div>
         </nav>
-      </div>
+      </div>,
+      gutter)}
 
       {/* Narrow screens: the inline list, with rows a thumb can hit. The clip
           starts high on a long list so the fold costs less of the screen.

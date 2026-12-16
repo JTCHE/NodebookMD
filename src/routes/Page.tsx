@@ -389,6 +389,49 @@ export default function Page() {
   // centre for no list at all. One heading draws one row: a class that
   // documents its own methods holds one heading where a class that inherits
   // them holds two, and the family's pages must keep one column.
+  // The layer over the scroller: the bar, and the column the list of contents
+  // hangs off, put where the page's column is. The page keeps room for the
+  // bar as tall as the bar is drawn, since its breadcrumbs wrap on a narrow
+  // page.
+  const bar = useRef<HTMLDivElement>(null);
+  const [barHeight, setBarHeight] = useState<number>();
+  const [gutter, setGutter] = useState<HTMLDivElement | null>(null);
+  const column = useRef<HTMLDivElement>(null);
+  const [frame, setFrame] = useState<{ left: number; width: number; zoom: number }>();
+  useLayoutEffect(() => {
+    const element = bar.current;
+    const box = scroller.current;
+    const pageColumn = column.current;
+    if (!element || !box || !pageColumn) return;
+    const observer = new ResizeObserver(() => {
+      setBarHeight(element.offsetHeight);
+      const rect = pageColumn.getBoundingClientRect();
+      setFrame({ left: rect.left - box.getBoundingClientRect().left, width: rect.width, zoom: Number(getComputedStyle(pageColumn).zoom) || 1 });
+    });
+    for (const watched of [element, box, pageColumn]) observer.observe(watched);
+    return () => observer.disconnect();
+  }, []);
+  // A wheel over the layer goes to the page, unless it lands on a list that
+  // can still scroll that way. A native listener: the list of contents is a
+  // portal, so a React handler here would not hear its wheel.
+  const layer = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const element = layer.current;
+    if (!element) return;
+    function forward(event: WheelEvent) {
+      const box = scroller.current;
+      if (!box) return;
+      for (let node = event.target as HTMLElement | null; node && node !== element; node = node.parentElement) {
+        if (node.scrollHeight <= node.clientHeight || !/auto|scroll/.test(getComputedStyle(node).overflowY)) continue;
+        const room = event.deltaY < 0 ? node.scrollTop > 0 : node.scrollTop + node.clientHeight < node.scrollHeight - 1;
+        if (room) return;
+      }
+      box.scrollBy({ top: event.deltaY * (event.deltaMode === 1 ? 16 : 1), behavior: "instant" });
+    }
+    element.addEventListener("wheel", forward, { passive: true });
+    return () => element.removeEventListener("wheel", forward);
+  }, []);
+
   const headings = useMemo(() => (page?.tree ? extractHeadings(page.tree) : []), [page]);
   const hasToc = headings.length > 0;
   const name = useMemo(() => (page ? nameOf(page, path) : ""), [page, path]);
@@ -426,13 +469,14 @@ export default function Page() {
 
   return (
     <ScrollSnapshot entryKey={location.key} path={path} pagePath={page?.path} scroller={scroller}>
+    {/* --page-bar-height is the height of the bar that stays at the top: the
+        list of contents, the pill and a heading's jump offset clear it. */}
+    <div className="relative flex min-h-0 flex-1 flex-col [--page-bar-height:2.75rem] print:block">
     <div
       ref={scroller}
       // The bar's width is held on a short page too, so the column does not
       // step sideways between a page that scrolls and one that does not.
-      // --page-bar-height is the height of the bar that stays at the top: the
-      // list of contents, the pill and a heading's jump offset clear it.
-      className="docs-shell @container flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-gutter:stable] [--page-bar-height:2.75rem] print:block print:overflow-visible"
+      className="docs-shell @container flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-gutter:stable] print:block print:overflow-visible"
     >
       <SearchOverlay ref={search} />
       {/* The column is centred in the page pane, and the contents list hangs
@@ -443,34 +487,9 @@ export default function Page() {
           narrow for that, the left gutter gives up the rest. The list is
           not paid for by the text's own width. */}
       <div className={cn("flex min-h-0 flex-1 flex-col", hasToc && "@min-toc:grid @min-toc:grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(calc((200px_+_var(--page-x))*var(--text-zoom,1)),1fr)]")}>
-        {/* The column: the bar, then the page. It is the box the list of
-            contents hangs off, from the top of the bar, so "On this page"
-            sits on the same line as the breadcrumbs. */}
-        <div className="relative col-start-2 mx-auto flex w-full max-w-page flex-1 flex-col">
-        {/* The same page on sidefx.com, for a reader who wants the original. It
-          sits on the breadcrumb line because that line is already the answer
-          to "where am I", and the source is the last part of that answer.
-          The bar stays at the top while the page scrolls under it. */}
-        <div className="page-bar-scrim @container sticky top-0 z-20 flex min-h-(--page-bar-height) shrink-0 items-center justify-between gap-md px-page-x print:hidden">
-          {page && (
-            <Breadcrumbs
-              path={page.path}
-              version={page.version}
-              title={name}
-            />
-          )}
-          <a
-            href={sideFxUrl(path)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group focus-ring ml-auto flex shrink-0 items-center rounded-sm text-meta text-muted-foreground transition-colors hover:text-foreground print:hidden"
-          >
-            SideFX
-            <LucideArrowUpRight
-              className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-            />
-          </a>
-        </div>
+        <div ref={column} className="relative col-start-2 mx-auto flex w-full max-w-page flex-1 flex-col">
+        {/* Room for the bar, which is drawn in the layer above the scroller. */}
+        <div aria-hidden="true" className="shrink-0 print:hidden" style={{ height: barHeight }} />
         <div className="flex-1 flex min-w-0 flex-col">
           {error?.missing ? (
             <NotFoundPage path={path} />
@@ -499,7 +518,7 @@ export default function Page() {
                       draws nothing, so the last page's list stayed on a page
                       that has none. TableOfContents puts its own state back
                       when the list changes. */}
-                  <TableOfContents headings={headings} />
+                  <TableOfContents headings={headings} gutter={gutter} />
                   {body}
                 </article>
               )}
@@ -508,6 +527,55 @@ export default function Page() {
         </div>
         </div>
       </div>
+    </div>
+    {/* The bar and the list of contents sit in a layer over the scroller, not
+        in it: when a scroll on macOS bounces at the top or the foot of the
+        page, the scroller moves all of its content, sticky elements too.
+        The layer reserves the same scrollbar gutter, so its container
+        queries see the scroller's width, and its column is put where the
+        page's column is. */}
+    <div
+      ref={layer}
+      className="@container pointer-events-none absolute inset-0 z-20 overflow-hidden [scrollbar-gutter:stable] print:hidden"
+    >
+      {/* The column, put where the page's column is: the bar, and the list
+          of contents that hangs off its right edge, from the top of the
+          bar, so "On this page" sits on the same line as the breadcrumbs. */}
+      {/* The page's column is zoomed by the text size (globals.css, .max-w-page):
+          this one is zoomed the same, so its bar and list match. */}
+      <div className="absolute inset-y-0" style={{ left: frame?.left, width: frame?.width }}>
+      <div
+        ref={setGutter}
+        className="relative flex flex-col [zoom:var(--text-zoom,1)]"
+        style={{ width: frame && frame.width / frame.zoom, height: "calc(100% / var(--text-zoom, 1))" }}
+      >
+        {/* The same page on sidefx.com, for a reader who wants the original. It
+          sits on the breadcrumb line because that line is already the answer
+          to "where am I", and the source is the last part of that answer.
+          The bar stays at the top while the page scrolls under it. */}
+        <div ref={bar} className="page-bar-scrim @container pointer-events-auto relative flex min-h-(--page-bar-height) shrink-0 items-center justify-between gap-md px-page-x">
+          {page && (
+            <Breadcrumbs
+              path={page.path}
+              version={page.version}
+              title={name}
+            />
+          )}
+          <a
+            href={sideFxUrl(path)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group focus-ring ml-auto flex shrink-0 items-center rounded-sm text-meta text-muted-foreground transition-colors hover:text-foreground print:hidden"
+          >
+            SideFX
+            <LucideArrowUpRight
+              className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+            />
+          </a>
+        </div>
+      </div>
+      </div>
+    </div>
     </div>
     </ScrollSnapshot>
   );
