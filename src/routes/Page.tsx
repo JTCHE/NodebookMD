@@ -435,16 +435,18 @@ export default function Page() {
       className="docs-shell @container flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-gutter:stable] [--page-bar-height:2.75rem] print:block print:overflow-visible"
     >
       <SearchOverlay ref={search} />
-      {/* Room for the contents list in the right gutter, taken from the box
-          the column centres itself in rather than from the column. The whole
-          page moves left by half of it — breadcrumbs and article together —
-          so the column stays centred on what is left, and the list is not
-          paid for by the text's own width. */}
-      <div className={cn("flex min-h-0 flex-1 flex-col", hasToc && "@min-toc:pr-[200px]")}>
+      {/* The column is centred in the page pane, and the contents list hangs
+          in the right gutter. The two gutters share the free width equally,
+          but the right one never drops under the list's 200px plus the
+          page's own side margin, so the list never touches the window edge.
+          Both zoom with the column by the text size. Where the pane is too
+          narrow for that, the left gutter gives up the rest. The list is
+          not paid for by the text's own width. */}
+      <div className={cn("flex min-h-0 flex-1 flex-col", hasToc && "@min-toc:grid @min-toc:grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(calc((200px_+_var(--page-x))*var(--text-zoom,1)),1fr)]")}>
         {/* The column: the bar, then the page. It is the box the list of
             contents hangs off, from the top of the bar, so "On this page"
             sits on the same line as the breadcrumbs. */}
-        <div className="relative mx-auto flex w-full max-w-page flex-1 flex-col">
+        <div className="relative col-start-2 mx-auto flex w-full max-w-page flex-1 flex-col">
         {/* The same page on sidefx.com, for a reader who wants the original. It
           sits on the breadcrumb line because that line is already the answer
           to "where am I", and the source is the last part of that answer.
