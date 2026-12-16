@@ -1,17 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import { cn } from "@/lib/utils";
-import { TOOLTIP_SURFACE } from "@/lib/ui/tooltip";
 
-/** One toast, in the tooltip style. It sits under the title bar, level with
-    the breadcrumbs, and fades in and out. */
+/** One toast. It sits under the title bar, level with the breadcrumbs, and
+    fades in and out. Its colours are the inverse of the page, so it stands out
+    from the content under it. */
 function ToastNotification({ message, visible }: { message: string; visible: boolean }) {
   return (
     <div style={{ top: "calc(var(--spacing-titlebar) + 0.5rem)" }} className="fixed inset-x-0 z-100 flex justify-center pointer-events-none">
       <div
         className={cn(
-          TOOLTIP_SURFACE,
-          "max-w-[min(36rem,calc(100vw-2rem))] rounded-[11px] px-sm py-xs font-medium text-foreground [corner-shape:squircle] pointer-events-auto transition-opacity duration-200 ease-out motion-reduce:transition-none",
+          "max-w-[min(36rem,calc(100vw-2rem))] rounded-xl bg-foreground px-ms py-sm text-sm font-medium text-background shadow-lg [corner-shape:squircle] pointer-events-auto transition-opacity duration-200 ease-out motion-reduce:transition-none",
           visible ? "opacity-100" : "opacity-0",
         )}
       >
