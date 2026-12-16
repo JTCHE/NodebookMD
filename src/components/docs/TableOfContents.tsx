@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { MenuChevron } from "@/components/ui/MenuChevron";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
@@ -166,11 +166,7 @@ export function TableOfContents({ headings, gutter }: { headings: Heading[]; gut
             className="mt-1 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors cursor-interactive print:hidden"
           >
             {expanded ? "Show less" : "Show all"}
-            <ChevronDown
-              className={`size-3.5 transition-transform duration-200 ease-out motion-reduce:transition-none ${
-                expanded ? "rotate-180" : ""
-              }`}
-            />
+            <MenuChevron open={expanded} className="size-3.5" />
           </button>
         )}
       </nav>

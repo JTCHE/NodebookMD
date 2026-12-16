@@ -199,7 +199,7 @@ export function TitleBar({ docked, sidebarOpen, onToggleSidebar, showTrail, bare
       />
 
       <SearchButton />
-      <PinButton corner={nativeFrame && !fullscreen} />
+      <PinButton />
       <WindowControls />
 
       {menuAt && <TitleBarMenu at={menuAt} port={port} onClose={() => setMenuAt(null)} />}
@@ -230,7 +230,7 @@ function SearchButton() {
     stays in sight while the reader works. Only in the app's own window: the
     help pane is a panel inside Houdini. It lasts until the window closes.
     Ctrl+Alt+T does the same from the keyboard. */
-function PinButton({ corner }: { corner: boolean }) {
+function PinButton() {
   const [pinned, setPinned] = useState(false);
   const toggle = () => {
     const next = !pinned;
@@ -252,7 +252,10 @@ function PinButton({ corner }: { corner: boolean }) {
       tabIndex={-1}
       aria-label={pinned ? "Stop keeping on top" : "Keep on top"}
       aria-pressed={pinned}
-      className={cn(CAPTION_BUTTON, TOOL_WIDTH, corner && "rounded-tr-(--window-corner)", pinned && "text-brand")}
+      // No corner of its own in the window's corner: the OS clips the window
+      // to its own curve (on macOS a smoothed one, which CSS cannot draw in
+      // WebKit), so the fill follows that curve exactly.
+      className={cn(CAPTION_BUTTON, TOOL_WIDTH, pinned && "text-brand")}
       onClick={toggle}
     >
       {/* Drawn as a caption button: the same box, ink and glyph size as the

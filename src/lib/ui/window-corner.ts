@@ -6,10 +6,10 @@ import { useWindowFlag } from "@/components/shell/WindowControls";
 const INSET = 4;
 
 /**
- * Puts the window's corner on the root as two values (globals.css):
- * `--window-corner`, the window's own radius, for a button flush in the
- * corner; `--window-corner-button`, that radius less the inset, for a button
- * 4px in, so its curve is concentric with the window's.
+ * Puts `--window-corner-button` on the root (globals.css): the window's corner
+ * radius less the inset, for a button 4px in from the corner, so its curve is
+ * concentric with the window's. A button flush in the corner needs nothing:
+ * the OS clips it to the window's own curve.
  *
  * The OS gives the radius (`window_corner`), so each Windows and macOS
  * version gets its own. A maximized or full-screen window has square corners.
@@ -28,8 +28,6 @@ export function useWindowCorner() {
 
   const radius = maximized || fullscreen ? 0 : corner;
   useEffect(() => {
-    const root = document.documentElement.style;
-    root.setProperty("--window-corner", `${radius}px`);
-    root.setProperty("--window-corner-button", radius > INSET ? `${radius - INSET}px` : "var(--radius-md)");
+    document.documentElement.style.setProperty("--window-corner-button", radius > INSET ? `${radius - INSET}px` : "var(--radius-md)");
   }, [radius]);
 }

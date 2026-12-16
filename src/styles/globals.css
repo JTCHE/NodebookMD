@@ -208,9 +208,8 @@ a {
   --code-ground: oklch(0.15 var(--tint) var(--accent-hue, 52));
   --page-x: 1.5rem;
   --radius: 8px;
-  /* The window's corner, and the corner of a button 4px in from it. The OS
-     gives the real values at start (useWindowCorner). */
-  --window-corner: 0px;
+  /* The corner of a button 4px in from the window's corner. The OS gives
+     the real value at start (useWindowCorner). */
   --window-corner-button: var(--radius-md);
   --icon-stroke: 1px;
   --light: 0.5px;
