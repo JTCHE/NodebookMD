@@ -17,6 +17,7 @@
 .markdown-video:fullscreen {
   border: 0;
   border-radius: 0;
+  clip-path: none;
   background-color: black;
 }
 
