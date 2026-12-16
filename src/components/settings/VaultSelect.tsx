@@ -8,7 +8,8 @@
  */
 import { Check, ChevronDown, FolderOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { MENU_ICON, MENU_ITEM, MENU_PANEL, useMenu } from "@/lib/ui/menu";
+import { MENU_ICON, MENU_ITEM, useMenu } from "@/lib/ui/menu";
+import { UnfoldingMenu } from "@/components/ui/UnfoldingMenu";
 import { TRACK } from "@/components/ui/Segmented";
 import { useVaults } from "@/components/obsidian/ObsidianDialog";
 import { pickFolder } from "@/lib/obsidian";
@@ -28,7 +29,7 @@ export function VaultSelect({ value, onChange }: { value: string | null; onChang
   };
 
   return (
-    <div ref={container} onKeyDown={onKeyDown} className="relative shrink-0">
+    <UnfoldingMenu open={open} containerRef={container} onKeyDown={onKeyDown} className="shrink-0" head={
       <button
         ref={trigger}
         type="button"
@@ -52,9 +53,8 @@ export function VaultSelect({ value, onChange }: { value: string | null; onChang
           className={cn("size-3.5 shrink-0 text-neutral-500 transition-transform duration-150 motion-reduce:transition-none", open && "rotate-180")}
         />
       </button>
-
-      {open && (
-        <div ref={menu} role="listbox" aria-label="Obsidian vaults" className={cn(MENU_PANEL, "w-[240px]")}>
+    }>
+        <div ref={menu} role="listbox" aria-label="Obsidian vaults" className="w-[240px] outline-none">
           {all.length > 0 && (
             // Five and a half rows: the half row says the list goes on.
             <div className="max-h-[184px] overflow-y-auto">
@@ -87,7 +87,6 @@ export function VaultSelect({ value, onChange }: { value: string | null; onChang
             <span>Other folder…</span>
           </button>
         </div>
-      )}
-    </div>
+    </UnfoldingMenu>
   );
 }

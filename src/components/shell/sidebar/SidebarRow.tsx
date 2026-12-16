@@ -35,6 +35,9 @@ export interface SidebarRowProps {
       still has to keep its name on the axis of the rows around it. */
   mark?: React.ReactNode;
   disclosure?: RowDisclosure;
+  /** The branch opens above the row (Recents, at the foot of the panel), so
+      the open arrow points up, to where its rows are. */
+  opensUp?: boolean;
   /** Draw the arrow only under the pointer. A branch row inside an open group
       already reads as a thing to open from its place in the list, and twenty
       arrows down the left of the panel are a column of noise. */
@@ -79,6 +82,7 @@ export function SidebarRow({
   mark,
   disclosure = "none",
   quietDisclosure = false,
+  opensUp = false,
   count,
   kept = false,
   selected = false,
@@ -145,6 +149,7 @@ export function SidebarRow({
               "size-glyph",
               // One ink for both directions: the turn of the arrow says open or closed.
               "text-neutral-600",
+              opensUp && disclosure === "expanded" && "rotate-180",
               quietDisclosure &&
                 "opacity-0 transition-opacity duration-(--duration-fast) group-hover:opacity-100 motion-reduce:transition-none",
             )}

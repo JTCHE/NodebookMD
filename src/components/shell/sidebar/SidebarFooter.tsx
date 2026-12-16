@@ -45,6 +45,7 @@ export function SidebarFooter({ recentCount, recentsOpen, onToggleRecents, class
         label="Recents"
         mark={<Icons.recent className={cn("size-icon", recentsOpen ? "text-neutral-800" : "text-neutral-500")} />}
         disclosure={recentsOpen ? "expanded" : "collapsed"}
+        opensUp
         active={recentsOpen}
         count={recentCount}
         onClick={onToggleRecents}

@@ -35,8 +35,10 @@ export const MenuList = forwardRef<
     onRun?: () => void;
     className?: string;
     style?: React.CSSProperties;
+    /** Inside a panel that has its own look (UnfoldingMenu): no surface here. */
+    bare?: boolean;
   }
->(function MenuList({ groups, label, onClose, onRun, className, style }, ref) {
+>(function MenuList({ groups, label, onClose, onRun, className, style, bare = false }, ref) {
   const items = groups.flat();
   const letters = accelerators(items.map((item) => item.label));
 
@@ -116,7 +118,7 @@ export const MenuList = forwardRef<
       onKeyDown={onKeyDown}
       onContextMenu={(event) => event.preventDefault()}
       style={style}
-      className={cn(MENU_SURFACE, "origin-top-left outline-none", className)}
+      className={cn(!bare && MENU_SURFACE, "origin-top-left outline-none", className)}
     >
       {rows}
     </div>

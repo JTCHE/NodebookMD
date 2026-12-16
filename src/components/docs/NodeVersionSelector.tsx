@@ -2,7 +2,8 @@ import { Check, ChevronDown } from "lucide-react";
 import { useNavigate } from "react-router";
 import { Hint } from "@/components/ui/Hint";
 import { cn } from "@/lib/utils";
-import { MENU_ICON, MENU_ITEM, MENU_PANEL, useMenu } from "@/lib/ui/menu";
+import { MENU_ICON, MENU_ITEM, useMenu } from "@/lib/ui/menu";
+import { UnfoldingMenu } from "@/components/ui/UnfoldingMenu";
 import type { NodeVersion } from "@/lib/pages";
 
 /** `4.0` reads as "Version 4.0". "Latest" and "Earlier" read as they are. */
@@ -47,7 +48,12 @@ export function NodeVersionSelector({ versions, path }: { versions: NodeVersion[
 
   return (
     <Hint side="below" off={open} label={onLatest ? "Latest version" : `Latest is ${latest.label}`}>
-    <div ref={container} onKeyDown={onMenuKey} className="relative -ml-2 mr-xs inline-flex print:hidden">
+    <UnfoldingMenu
+      open={open}
+      containerRef={container}
+      onKeyDown={onMenuKey}
+      className="-ml-2 mr-xs print:hidden"
+      head={
       <button
         ref={trigger}
         type="button"
@@ -55,12 +61,12 @@ export function NodeVersionSelector({ versions, path }: { versions: NodeVersion[
         aria-expanded={open}
         onClick={() => setOpen((was) => !was)}
         className={cn(
-          // A ghost picker like Copy; only an older version is marked. The
-          // open menu holds the hover look, so the chip reads as its owner.
+          // A ghost picker like Copy; only an older version is marked. Open,
+          // the menu's panel is its look.
           "inline-flex h-6 cursor-interactive items-center gap-1 rounded-md px-2 text-xs transition-colors duration-(--duration-fast) [corner-shape:squircle] focus-ring motion-reduce:transition-none",
           onLatest
-            ? "text-neutral-600 pointer-hover:bg-muted pointer-hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground"
-            : "bg-brand/10 text-brand-700 dark:text-brand-bright pointer-hover:bg-brand/15 aria-expanded:bg-brand/15",
+            ? "text-neutral-600 pointer-hover:not-aria-expanded:bg-muted pointer-hover:text-foreground aria-expanded:text-foreground"
+            : "not-aria-expanded:bg-brand/10 text-brand-700 dark:text-brand-bright pointer-hover:not-aria-expanded:bg-brand/15",
         )}
       >
         {named(current.label)}
@@ -69,9 +75,9 @@ export function NodeVersionSelector({ versions, path }: { versions: NodeVersion[
           aria-hidden="true"
         />
       </button>
-
-      {open && (
-        <div ref={menu} role="listbox" aria-label="Versions of this node" className={cn(MENU_PANEL, "w-48")}>
+      }
+    >
+        <div ref={menu} role="listbox" aria-label="Versions of this node" className="w-48 outline-none">
           {versions.map((version) => (
             <button
               key={version.path}
@@ -93,8 +99,7 @@ export function NodeVersionSelector({ versions, path }: { versions: NodeVersion[
             </button>
           ))}
         </div>
-      )}
-    </div>
+    </UnfoldingMenu>
     </Hint>
   );
 }

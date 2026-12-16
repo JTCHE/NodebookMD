@@ -1,7 +1,8 @@
 import { Check, ChevronDown, Copy, Download, FileText, Link2, SquareArrowOutUpRight } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { MENU_PANEL, useMenu } from "@/lib/ui/menu";
+import { useMenu } from "@/lib/ui/menu";
+import { UnfoldingMenu } from "@/components/ui/UnfoldingMenu";
 import { ACTION, QUIET } from "@/lib/ui/button";
 import { MenuList, type MenuEntry } from "@/components/ui/MenuList";
 import { sideFxUrl } from "@/lib/sidefx";
@@ -182,59 +183,68 @@ export function MarkdownActions({ markdown, path, title }: { markdown: string; p
   }, [actions]);
 
   return (
-    <div ref={container} onKeyDown={onMenuKey} // One pill for the split control: hover and the focus ring both wrap the copy button and the chevron.
-      // -mr-[11px] (its padding plus the chevron glyph's own 3px inset): the chevron lands on the right edge of "Since" and "SideFX".
-      className="group/copy relative -mr-[11px] inline-flex rounded-lg transition-colors [corner-shape:squircle] pointer-hover:bg-muted active:bg-neutral-200 has-[[aria-expanded=true]]:bg-muted has-[:focus-visible]:ring-1 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-neutral-400 print:hidden">
-      <Hint label="Copy as Markdown" keys={`${COMMAND_KEY}+C`}>
-      <button
-        ref={button}
-        type="button"
-        onClick={(() => {
-          used("copy-markdown");
-          void copy().then((done) => done && celebrate());
-        })}
-        // In a tight column the button keeps its icon and gives its words to
-        // the page title. The header is the container.
-        aria-label={copied ? "Copied" : "Copy as Markdown"}
-        className={cn(ACTION, QUIET, "pr-1 pl-2 pointer-hover:bg-transparent active:bg-transparent focus-visible:ring-0 group-hover/copy:text-foreground group-has-[[aria-expanded=true]]/copy:text-foreground")}
-      >
-        {copied ? <Check className="size-3.5" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
-        {/* The words stay while the icon turns to a check, so the control keeps its width. */}
-        <span className="hidden @min-[600px]:inline">Copy as Markdown</span>
-      </button>
-      </Hint>
-      <Hint label="More">
-      <button
-        ref={arrow}
-        type="button"
-        aria-label="More ways to take this page"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen((was) => !was)}
-        className={cn(ACTION, QUIET, "w-[26px] justify-center rounded-l-none border-l border-transparent px-0 group-hover/copy:border-hairline group-has-[[aria-expanded=true]]/copy:border-hairline pointer-hover:bg-transparent active:bg-transparent focus-visible:ring-0 group-hover/copy:text-foreground group-has-[[aria-expanded=true]]/copy:text-foreground")}
-      >
-        <ChevronDown
-          className={cn("size-3.5 transition-transform duration-150 motion-reduce:transition-none", open && "rotate-180")}
-          aria-hidden="true"
-        />
-      </button>
-      </Hint>
-
-      {open && (
-        <MenuList
-          ref={menu}
-          label="Page actions"
-          className={cn(MENU_PANEL, "min-w-52")}
-          onClose={() => {
-            setOpen(false);
-            arrow.current?.focus();
-          }}
-          groups={[
-            [actions.openMarkdown, actions.openSource, actions.save, actions.obsidian].filter((entry) => entry !== undefined),
-            [actions.askClaude, actions.askChatGpt],
-          ]}
-        />
-      )}
+    // -mr-[11px] (its padding plus the chevron glyph's own 3px inset): the chevron lands on the right edge of "Since" and "SideFX".
+    <div className="relative -mr-[11px] inline-flex print:hidden">
+    <UnfoldingMenu
+      open={open}
+      containerRef={container}
+      onKeyDown={onMenuKey}
+      head={
+        // One pill for the split control: hover and the focus ring both wrap
+        // the copy button and the chevron. Open, the menu's panel is its look.
+        <div className="group/copy inline-flex rounded-lg transition-colors [corner-shape:squircle] pointer-hover:not-has-[[aria-expanded=true]]:bg-muted active:not-has-[[aria-expanded=true]]:bg-neutral-200 has-[:focus-visible]:ring-1 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-neutral-400">
+          <Hint label="Copy as Markdown" keys={`${COMMAND_KEY}+C`}>
+          <button
+            ref={button}
+            type="button"
+            onClick={(() => {
+              used("copy-markdown");
+              void copy().then((done) => done && celebrate());
+            })}
+            // In a tight column the button keeps its icon and gives its words to
+            // the page title. The header is the container.
+            aria-label={copied ? "Copied" : "Copy as Markdown"}
+            className={cn(ACTION, QUIET, "pr-1 pl-2 pointer-hover:bg-transparent active:bg-transparent focus-visible:ring-0 group-hover/copy:text-foreground group-has-[[aria-expanded=true]]/copy:text-foreground")}
+          >
+            {copied ? <Check className="size-3.5" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
+            {/* The words stay while the icon turns to a check, so the control keeps its width. */}
+            <span className="hidden @min-[600px]:inline">Copy as Markdown</span>
+          </button>
+          </Hint>
+          <Hint label="More">
+          <button
+            ref={arrow}
+            type="button"
+            aria-label="More ways to take this page"
+            aria-haspopup="menu"
+            aria-expanded={open}
+            onClick={() => setOpen((was) => !was)}
+            className={cn(ACTION, QUIET, "w-[26px] justify-center rounded-l-none border-l border-transparent px-0 group-hover/copy:border-hairline group-has-[[aria-expanded=true]]/copy:border-hairline pointer-hover:bg-transparent active:bg-transparent focus-visible:ring-0 group-hover/copy:text-foreground group-has-[[aria-expanded=true]]/copy:text-foreground")}
+          >
+            <ChevronDown
+              className={cn("size-3.5 transition-transform duration-150 motion-reduce:transition-none", open && "rotate-180")}
+              aria-hidden="true"
+            />
+          </button>
+          </Hint>
+        </div>
+      }
+    >
+      <MenuList
+        ref={menu}
+        bare
+        label="Page actions"
+        className="min-w-52"
+        onClose={() => {
+          setOpen(false);
+          arrow.current?.focus();
+        }}
+        groups={[
+          [actions.openMarkdown, actions.openSource, actions.save, actions.obsidian].filter((entry) => entry !== undefined),
+          [actions.askClaude, actions.askChatGpt],
+        ]}
+      />
+    </UnfoldingMenu>
       {asking && <ObsidianDialog path={path} title={title} markdown={markdown} onClose={() => setAsking(false)} />}
     </div>
   );
