@@ -1822,22 +1822,25 @@ span.doc-icon.inline-icon-large {
    stands on the page. The menu's other corners nest its rows (item corner
    6px, padding 4px). One drop shadow follows the whole shape, foot included, and a
    hairline-thin one draws its edge. */
+/* As the version picker (UnfoldingSurface): the panel itself stays crisp
+   and grows with the fold, and only the rows wipe in under `fold-fade`.
+   The rows' mask sits inside the panel's fill, so no half-clear pixel casts
+   the edge. Closed, the tab goes last: it fades once the fold is done. */
 .unfolding-menu {
   --foot: var(--radius-lg);
   min-width: calc(var(--tab-width) + var(--foot));
-  /* The edge and the shadow never change; the whole panel fades in with
-     the fold, so the edge comes with it and does not pop in at the end. */
   filter: drop-shadow(1px 0 0 var(--hairline)) drop-shadow(-1px 0 0 var(--hairline))
     drop-shadow(0 1px 0 var(--hairline)) drop-shadow(0 -1px 0 var(--hairline)) drop-shadow(var(--elevation-pane));
   opacity: 0;
-  transition: opacity var(--duration-base) var(--ease-out-quint);
+  transition: opacity var(--duration-fast) ease-out var(--duration-base);
+}
+.unfolding-menu[data-open="true"] {
+  opacity: 1;
+  transition: none;
 }
 /* A border cannot follow the foot's curve, so four 1px shadows draw the
    edge (above). Same tokens as the open version picker (OPEN_LOOK):
    --hairline for the edge, --elevation-pane for the drop. */
-.unfolding-menu[data-open="true"] {
-  opacity: 1;
-}
 /* Open, the tab is the button's fill: the button's own fill, border and
    shadow give way, whatever its closed look is. */
 .unfolding-menu-head[data-open="true"] > * {

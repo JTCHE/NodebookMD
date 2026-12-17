@@ -75,9 +75,11 @@ export function UnfoldingMenu({
         style={{ "--tab-width": `${box.width}px`, "--tab-height": `${box.height}px`, "--tab-radius": radius } as CSSProperties}
       >
         <div className="unfolding-menu-tab" />
-        <div inert={!open} className={cn(FOLD_ROWS, open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
+        {/* The fill folds open; inside it the rows wipe in at the moving edge
+            (`fold-fade`), as in UnfoldingSurface. */}
+        <div inert={!open} className={cn(FOLD_ROWS, "unfolding-menu-body", open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
           <div className="fold-fade min-h-0 overflow-clip">
-            <div ref={bodyRef} style={bodyStyle} className="unfolding-menu-body p-1">
+            <div ref={bodyRef} style={bodyStyle} className="p-1">
               {children}
             </div>
           </div>
