@@ -1826,17 +1826,28 @@ span.doc-icon.inline-icon-large {
    and grows with the fold, and only the rows wipe in under `fold-fade`.
    The rows' mask sits inside the panel's fill, so no half-clear pixel casts
    the edge. Closed, the tab goes last: it fades once the fold is done. */
+/* How far the tab has joined the menu, with the fold: 0 is the button's own
+   outline, 1 is a tab with square base corners on its concave foot. */
+@property --tab-join {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
 .unfolding-menu {
   --foot: var(--radius-lg);
+  --tab-join: 0;
   min-width: calc(var(--tab-width) + var(--foot));
   filter: drop-shadow(1px 0 0 var(--hairline)) drop-shadow(-1px 0 0 var(--hairline))
     drop-shadow(0 1px 0 var(--hairline)) drop-shadow(0 -1px 0 var(--hairline)) drop-shadow(var(--elevation-pane));
   opacity: 0;
-  transition: opacity var(--duration-fast) ease-out var(--duration-base);
+  transition:
+    opacity var(--duration-base) ease-out var(--duration-base),
+    --tab-join var(--duration-base) var(--ease-out-quint);
 }
 .unfolding-menu[data-open="true"] {
+  --tab-join: 1;
   opacity: 1;
-  transition: none;
+  transition: --tab-join var(--duration-base) var(--ease-out-quint);
 }
 /* A border cannot follow the foot's curve, so four 1px shadows draw the
    edge (above). Same tokens as the open version picker (OPEN_LOOK):
@@ -1847,6 +1858,11 @@ span.doc-icon.inline-icon-large {
   background: transparent;
   border-color: transparent;
   box-shadow: none;
+  transition-duration: 0s;
+}
+/* The tab is one fill: no divider inside the button while open. */
+.unfolding-menu-head[data-open="true"] * {
+  border-color: transparent;
 }
 /* While the keys move through a menu (useMenu), only the focused row is lit:
    the row under a still pointer drops its hover. */
@@ -1855,30 +1871,32 @@ span.doc-icon.inline-icon-large {
   background-color: transparent;
 }
 .unfolding-menu-tab {
-  corner-shape: squircle;
+  --base-corner: calc(var(--tab-radius) * (1 - var(--tab-join)));
+  --foot-now: calc(var(--foot) * var(--tab-join));
+  corner-shape: var(--tab-corner-shape);
   position: relative;
   width: var(--tab-width);
   height: var(--tab-height);
-  border-radius: var(--tab-radius) var(--tab-radius) 0 0;
+  border-radius: var(--tab-radius) var(--tab-radius) var(--base-corner) var(--base-corner);
   background: var(--popover);
 }
 .unfolding-menu-tab::before {
   content: "";
   position: absolute;
   bottom: 0;
-  width: var(--foot);
-  height: var(--foot);
+  width: var(--foot-now);
+  height: var(--foot-now);
 }
 .unfolding-menu[data-align="right"] .unfolding-menu-tab {
   margin-left: auto;
 }
 .unfolding-menu[data-align="right"] .unfolding-menu-tab::before {
   right: 100%;
-  background: radial-gradient(circle at 0 0, transparent calc(var(--foot) - 0.5px), var(--popover) var(--foot));
+  background: radial-gradient(circle at 0 0, transparent calc(var(--foot-now) - 0.5px), var(--popover) var(--foot-now));
 }
 .unfolding-menu[data-align="left"] .unfolding-menu-tab::before {
   left: 100%;
-  background: radial-gradient(circle at 100% 0, transparent calc(var(--foot) - 0.5px), var(--popover) var(--foot));
+  background: radial-gradient(circle at 100% 0, transparent calc(var(--foot-now) - 0.5px), var(--popover) var(--foot-now));
 }
 .unfolding-menu-body {
   corner-shape: squircle;

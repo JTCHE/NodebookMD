@@ -73,7 +73,6 @@ export function FloatingPill({
         <UnfoldingMenu
           open={expanded}
           align="left"
-          radius="20px"
           className="-ml-[15px]"
           bodyRef={panel}
           onKeyDown={onKeyDown}
