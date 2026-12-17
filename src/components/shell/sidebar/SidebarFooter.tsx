@@ -58,12 +58,13 @@ export function SidebarFooter({ recentCount, recentsOpen, onToggleRecents, class
       <div className="mt-xs flex items-center gap-2xs pt-xs">
         <Hint label="Settings" keys={SETTINGS_KEYS}>
           {/* The corner button reaches 4px from the panel's corner, and its
-              corner is that corner less 4px, so the two are concentric. The
-              padding keeps the glyph where the other buttons have theirs. */}
+              corner is that corner less 4px, so the two are concentric. It
+              grows 4px on every side, so its glyph stays centred and where
+              the other buttons have theirs. */}
           <button
             type="button"
             aria-label="Settings"
-            className={cn(FOOTER_BUTTON, "-mb-1 -ml-1 size-9 pb-1 pl-1 rounded-bl-(--sidebar-corner-button)")}
+            className={cn(FOOTER_BUTTON, "-m-1 size-10 rounded-bl-(--sidebar-corner-button)")}
             onClick={openSettings}
           >
             <Icons.settings className="size-4" />

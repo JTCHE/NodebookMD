@@ -1825,16 +1825,18 @@ span.doc-icon.inline-icon-large {
 .unfolding-menu {
   --foot: var(--radius-lg);
   min-width: calc(var(--tab-width) + var(--foot));
-  filter: drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent)
-    drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent);
-  transition: filter var(--duration-base) var(--ease-out-quint);
-}
-/* A border cannot follow the foot's curve, so four 1px shadows draw the
-   edge. Same tokens as the open version picker (OPEN_LOOK): --hairline for
-   the edge, --elevation-pane for the drop. */
-.unfolding-menu[data-open="true"] {
+  /* The edge and the shadow never change; the whole panel fades in with
+     the fold, so the edge comes with it and does not pop in at the end. */
   filter: drop-shadow(1px 0 0 var(--hairline)) drop-shadow(-1px 0 0 var(--hairline))
     drop-shadow(0 1px 0 var(--hairline)) drop-shadow(0 -1px 0 var(--hairline)) drop-shadow(var(--elevation-pane));
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-out-quint);
+}
+/* A border cannot follow the foot's curve, so four 1px shadows draw the
+   edge (above). Same tokens as the open version picker (OPEN_LOOK):
+   --hairline for the edge, --elevation-pane for the drop. */
+.unfolding-menu[data-open="true"] {
+  opacity: 1;
 }
 /* Open, the tab is the button's fill: the button's own fill, border and
    shadow give way, whatever its closed look is. */
@@ -1856,8 +1858,6 @@ span.doc-icon.inline-icon-large {
   height: var(--tab-height);
   border-radius: var(--tab-radius) var(--tab-radius) 0 0;
   background: var(--popover);
-  opacity: 0;
-  transition: opacity var(--duration-base) var(--ease-out-quint);
 }
 .unfolding-menu-tab::before {
   content: "";
@@ -1877,9 +1877,6 @@ span.doc-icon.inline-icon-large {
   left: 100%;
   background: radial-gradient(circle at 100% 0, transparent calc(var(--foot) - 0.5px), var(--popover) var(--foot));
 }
-.unfolding-menu[data-open="true"] .unfolding-menu-tab {
-  opacity: 1;
-}
 .unfolding-menu-body {
   corner-shape: squircle;
   background: var(--popover);
@@ -1888,7 +1885,6 @@ span.doc-icon.inline-icon-large {
 .unfolding-menu[data-align="left"] .unfolding-menu-body {
   border-radius: 0 10px 10px 10px;
 }
-:root[data-motion="reduce"] .unfolding-menu,
-:root[data-motion="reduce"] .unfolding-menu-tab {
+:root[data-motion="reduce"] .unfolding-menu {
   transition: none;
 }
