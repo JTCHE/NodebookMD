@@ -10,22 +10,12 @@ import { SETTINGS_KEYS, openSettings } from "@/components/settings/SettingsDialo
 import { cn } from "@/lib/utils";
 import { Icons } from "@/lib/ui/icons";
 import { Hint } from "@/components/ui/Hint";
+import { BAR_BUTTON } from "@/lib/ui/button";
 import { SidebarRow } from "./SidebarRow";
 import { version } from "../../../../src-tauri/tauri.conf.json";
 
 /* Bugs go to GitHub issues, in the reader's own browser. See spec: Bug Filing Button. */
 const ISSUES = `${REPO}/issues/new`;
-
-/* Square, with the 16px glyph 8px in, as a row pads: the first one
-   stands on the panel's axis. */
-const FOOTER_BUTTON =
-  "grid size-[32px] cursor-interactive place-items-center rounded-md text-neutral-500 " +
-  "transition-colors duration-(--duration-fast) motion-reduce:transition-none " +
-  "pointer-hover:bg-raised pointer-hover:text-neutral-900 pointer-hover:shadow-chip active:bg-neutral-200 " +
-  // Disabled changes what it DOES, not how loud it is: the two controls sit
-  // side by side and a dimmed one beside a lit one reads as a rendering bug.
-  "disabled:cursor-default " +
-  "focus-ring";
 
 interface SidebarFooterProps {
   recentCount: number;
@@ -55,23 +45,22 @@ export function SidebarFooter({ recentCount, recentsOpen, onToggleRecents, class
           the right. The theme lives in Settings. */}
       {/* A short rule, inset like the rows, between the trail and the app's own controls. */}
       <div className="mx-sm mt-xs h-px bg-hairline/60" />
-      <div className="mt-xs flex items-center gap-2xs pt-xs">
+      {/* The sidebar toggle's buttons, placed as it is: 4px from the panel's
+          corner (the panel pads 8px), with that corner less 4px, so the two
+          are concentric. */}
+      <div className="mt-xs -mb-1 -ml-1 flex items-center gap-2xs pt-xs">
         <Hint label="Settings" keys={SETTINGS_KEYS}>
-          {/* The corner button reaches 4px from the panel's corner, and its
-              corner is that corner less 4px, so the two are concentric. It
-              grows 4px on every side, so its glyph stays centred and where
-              the other buttons have theirs. */}
           <button
             type="button"
             aria-label="Settings"
-            className={cn(FOOTER_BUTTON, "-m-1 size-10 rounded-bl-(--sidebar-corner-button)")}
+            className={cn(BAR_BUTTON, "rounded-bl-(--sidebar-corner-button)")}
             onClick={openSettings}
           >
             <Icons.settings className="size-4" />
           </button>
         </Hint>
         <Hint label="File a bug on GitHub">
-          <a href={ISSUES} target="_blank" rel="noopener noreferrer" aria-label="File a bug" className={FOOTER_BUTTON}>
+          <a href={ISSUES} target="_blank" rel="noopener noreferrer" aria-label="File a bug" className={BAR_BUTTON}>
             <Icons.bugReport className="size-4" />
           </a>
         </Hint>

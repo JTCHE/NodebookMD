@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { Icons } from "@/lib/ui/icons";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { useTrail } from "@/lib/nav";
-import { CAPTION_BUTTON, WindowControls, useWindowFlag } from "./WindowControls";
+import { CAPTION_BUTTON, WindowControls, drawsCaptionButtons, useWindowFlag } from "./WindowControls";
 import { TitleBarMenu } from "./TitleBarMenu";
 import { TabStrip, useTabKeys } from "./TabStrip";
 import { appWindow, inTauri, invoke } from "@/lib/backend";
@@ -83,8 +83,6 @@ export function TitleBar({ docked, sidebarOpen, onToggleSidebar, showTrail, bare
         // No gap on the row itself: the caption buttons have to reach the
         // window's right edge, and a row gap would leave a strip of bar
         // beside the close button that no click can ever hit.
-        // On macOS the Keep on top button is the last one, and it reaches the
-        // edge too: the window's own curve clips its fill.
         "relative z-20 flex h-titlebar shrink-0 items-center bg-chrome select-none print:hidden",
       )}
     >
@@ -197,8 +195,13 @@ export function TitleBar({ docked, sidebarOpen, onToggleSidebar, showTrail, bare
         className="h-full min-w-[48px] flex-1"
       />
 
-      <SearchButton />
-      <PinButton />
+      {/* Beside caption buttons the tools take their style. With no caption
+          buttons (the traffic lights float, the help pane has none) they
+          float as the sidebar toggle does, 4px from the window edge. */}
+      <span className={cn("flex h-full shrink-0 items-center", !captionStyle && "pr-[4px]")}>
+        <SearchButton />
+        <PinButton />
+      </span>
       <WindowControls />
 
       {menuAt && <TitleBarMenu at={menuAt} port={port} onClose={() => setMenuAt(null)} />}
@@ -206,20 +209,26 @@ export function TitleBar({ docked, sidebarOpen, onToggleSidebar, showTrail, bare
   );
 }
 
+/** Search and pin are tools, not window controls. Beside the caption buttons
+    they take the caption style, narrower, so the two read as a pair beside the
+    three wide ones. Alone, they are bar buttons. */
+const captionStyle = drawsCaptionButtons();
+const TOOL_BUTTON = captionStyle ? cn(CAPTION_BUTTON, "w-9") : BAR_BUTTON;
+const TOOL_GLYPH = captionStyle ? "size-glyph" : "size-4";
+const SearchGlyph = captionStyle ? Icons.captionSearch : Icons.search;
+const PinGlyph = captionStyle ? Icons.pin : Icons.keepOnTop;
+const PinnedGlyph = captionStyle ? Icons.pinned : Icons.keptOnTop;
+
 /** Opens the search, for a reader who does not know the shortcut. It
     presses the shortcut itself, so the search on a page and the field on
     the home page each answer it as they answer the key. */
-/** Search and pin are tools, not window controls: narrower, so the two read
-    as a pair beside the three wide caption buttons. */
-const TOOL_WIDTH = "w-9";
-
 function SearchButton() {
   const press = () =>
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true, cancelable: true }));
   return (
-    <Hint label="Search" keys={`${COMMAND_KEY}+K`} className="h-full">
-      <button type="button" tabIndex={-1} aria-label="Search" className={cn(CAPTION_BUTTON, TOOL_WIDTH)} onMouseDown={(event) => event.preventDefault()} onClick={press}>
-        <Icons.captionSearch className="size-glyph" />
+    <Hint label="Search" keys={`${COMMAND_KEY}+K`} className={cn(captionStyle && "h-full")}>
+      <button type="button" tabIndex={-1} aria-label="Search" className={TOOL_BUTTON} onMouseDown={(event) => event.preventDefault()} onClick={press}>
+        <SearchGlyph className={TOOL_GLYPH} />
       </button>
     </Hint>
   );
@@ -245,21 +254,18 @@ function PinButton() {
   });
   if (!appWindow()) return null;
   return (
-    <Hint label={pinned ? "Stop keeping on top" : "Keep on top"} keys={`${COMMAND_KEY}+${ALT_KEY}+T`} className="h-full">
+    <Hint label={pinned ? "Stop keeping on top" : "Keep on top"} keys={`${COMMAND_KEY}+${ALT_KEY}+T`} className={cn(captionStyle && "h-full")}>
     <button
       type="button"
       tabIndex={-1}
       aria-label={pinned ? "Stop keeping on top" : "Keep on top"}
       aria-pressed={pinned}
-      // No corner of its own in the window's corner: the OS clips the window
-      // to its own curve (on macOS a smoothed one, which CSS cannot draw in
-      // WebKit), so the fill follows that curve exactly.
-      className={cn(CAPTION_BUTTON, TOOL_WIDTH, pinned && "text-brand")}
+      // Alone in the window's top-right corner, 4px in, so its corner is
+      // concentric with the window's, as the sidebar toggle's is on the left.
+      className={cn(TOOL_BUTTON, !captionStyle && "rounded-tr-(--window-corner-button)", pinned && "text-brand")}
       onClick={toggle}
     >
-      {/* Drawn as a caption button: the same box, ink and glyph size as the
-          three beside it, so the four read as one set. */}
-      {pinned ? <Icons.pinned className="size-glyph" /> : <Icons.pin className="size-glyph" />}
+      {pinned ? <PinnedGlyph className={TOOL_GLYPH} /> : <PinGlyph className={TOOL_GLYPH} />}
     </button>
     </Hint>
   );

@@ -36,6 +36,7 @@ import {
   ListFilter,
   Workflow,
   PanelLeft,
+  Pin,
   Search,
   Settings,
   X,
@@ -113,6 +114,11 @@ function CaptionPin({ className }: { className?: string }) {
 /** The pin with its head filled, for the pinned state. */
 function CaptionPinned({ className }: { className?: string }) {
   return <CaptionPin className={cn(className, "fill-current")} />;
+}
+
+/** The bar pin with its head filled, for the pinned state. */
+function KeptOnTop({ className }: { className?: string }) {
+  return <Pin className={cn(className, "fill-current")} />;
 }
 
 /** The search, on the same grid: a closed octagon for the lens, as a circle
@@ -218,6 +224,9 @@ export const Icons = {
   pin: systemGlyph("\uE718", CaptionPin, 10.5, undefined, true),
   pinned: systemGlyph("\uE718\uE842", CaptionPinned, 10.5, undefined, true),
   captionSearch: systemGlyph("\uE721", CaptionSearch, 11.5, 0.02),
+  /** Keep on top as a bar button, where no caption buttons stand beside it. */
+  keepOnTop: Pin,
+  keptOnTop: KeptOnTop,
   versionPicker: ChevronsUpDown,
 
   /* Content */

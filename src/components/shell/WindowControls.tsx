@@ -25,6 +25,13 @@ export const CAPTION_BUTTON =
   "pointer-hover:bg-neutral-200 active:bg-neutral-300 " +
   "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:-ring-offset-2";
 
+/** Whether the app draws these buttons. Houdini's help pane owns its own
+    frame, and these would be three buttons that do nothing there. macOS draws
+    its traffic lights. */
+export function drawsCaptionButtons(): boolean {
+  return appWindow() !== null && !IS_MAC;
+}
+
 /** A yes-or-no state of the window that the system can change without the
     app: maximized, full screen. Read again on every resize. `false` outside a
     Tauri window, where there is no window to ask. */
@@ -57,9 +64,7 @@ export function WindowControls({ className }: { className?: string }) {
   // window's own state rather than what was last clicked here.
   const maximized = useWindowFlag((shell) => shell.isMaximized());
 
-  // Houdini's help pane owns its own frame. Drawing these there gives the
-  // reader three buttons that do nothing. macOS draws its traffic lights.
-  const shown = appWindow() !== null && !IS_MAC;
+  const shown = drawsCaptionButtons();
 
   const MaximizeGlyph = maximized ? Icons.captionRestore : Icons.captionMaximize;
 
