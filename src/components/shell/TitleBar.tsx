@@ -83,10 +83,9 @@ export function TitleBar({ docked, sidebarOpen, onToggleSidebar, showTrail, bare
         // No gap on the row itself: the caption buttons have to reach the
         // window's right edge, and a row gap would leave a strip of bar
         // beside the close button that no click can ever hit.
+        // On macOS the Keep on top button is the last one, and it reaches the
+        // edge too: the window's own curve clips its fill.
         "relative z-20 flex h-titlebar shrink-0 items-center bg-chrome select-none print:hidden",
-        // macOS draws its traffic lights over the left of the bar, and no
-        // caption buttons sit at the right edge.
-        nativeFrame && "pr-xs",
       )}
     >
       {/* The panel's part of the bar. Docked, it is exactly as wide as the
