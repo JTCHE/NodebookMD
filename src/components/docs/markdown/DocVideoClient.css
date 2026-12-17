@@ -144,6 +144,16 @@
     scale 140ms var(--ease-out-quint),
     background-color 140ms var(--ease-out-quint);
 }
+/* A Vimeo still (MarkdownVimeo) has no controls: the whole still is the
+   play target, and its centre button lights under the pointer and the keys. */
+.video-still:hover .video-center,
+.video-still:focus-visible .video-center {
+  color: var(--video-control-hover);
+}
+.video-still:focus-visible .video-center {
+  outline: 2px solid var(--video-control);
+  outline-offset: 2px;
+}
 .video-rest {
   pointer-events: auto;
   cursor: var(--cursor-interactive);

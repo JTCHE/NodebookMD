@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Icons } from "@/lib/ui/icons";
+import { PlayIcon } from "./VideoPlayIcon";
+import "./DocVideoClient.css";
 
 /** Thumbnails already asked for, so a page read again asks Vimeo nothing. */
 const thumbnails = new Map<string, Promise<string | null>>();
@@ -40,7 +41,8 @@ export function Vimeo({ id, title }: { id: string; title?: string }) {
   if (!clip) return null;
   const label = title ? `${title} — Vimeo` : "Play on Vimeo";
   return (
-    <div className="markdown-media relative my-4 bg-muted" style={{ aspectRatio: "16 / 9" }}>
+    // The frame and the play button are the video player's own (DocVideoClient).
+    <div className="markdown-media markdown-video not-prose relative isolate my-4 bg-muted" style={{ aspectRatio: "16 / 9" }}>
       {playing ? (
         <iframe
           src={`https://player.vimeo.com/video/${clip}?autoplay=1&dnt=1`}
@@ -54,27 +56,13 @@ export function Vimeo({ id, title }: { id: string; title?: string }) {
           type="button"
           onClick={() => setPlaying(true)}
           aria-label={label}
-          className={
-            "group absolute inset-0 flex cursor-interactive flex-col items-center justify-center gap-2 " +
-            "text-muted-foreground transition-colors duration-(--duration-fast) motion-reduce:transition-none " +
-            "pointer-hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          }
+          className="video-still absolute inset-0 cursor-interactive outline-none"
         >
-          {still ? (
-            <>
-              {/* `m-0!`: the article's margin for pictures, later in the sheet, pushed it down. */}
-              <img src={still} alt="" className="absolute inset-0 m-0! size-full object-cover" />
-              {/* The mark sits on a dark disc: a still can be any colour. */}
-              <span className="relative flex size-14 items-center justify-center rounded-full bg-black/60 text-white">
-                <Icons.play className="ml-0.5 size-6" />
-              </span>
-            </>
-          ) : (
-            <>
-              <Icons.play className="size-8" />
-              <span className="text-sm">{label}</span>
-            </>
-          )}
+          {/* `m-0!`: the article's margin for pictures, later in the sheet, pushed it down. */}
+          {still && <img src={still} alt="" className="absolute inset-0 m-0! size-full object-cover" />}
+          <span className="video-center">
+            <PlayIcon className="translate-x-[7%]" />
+          </span>
         </button>
       )}
     </div>
